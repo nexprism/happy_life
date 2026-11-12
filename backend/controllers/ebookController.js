@@ -1,7 +1,7 @@
 import Ebook from "../models/Ebook.js";
 import Order from "../models/Order.js";
 import User from "../models/user.js";
-import Setting from "../models/setting.js";
+import { applyGst, getGstConfig, gstNotesFromConfig, resolveGstConfigForOrder } from "../utils/gst.js";
 import { generateOrderNumber } from "../utils/generateOrderNo.js";
 import axios from 'axios';
 import crypto from 'crypto';
@@ -100,10 +100,8 @@ export const ebookCheckoutInit = async (req, res) => {
     // Fetch Razorpay credentials
     const { keyId: apiKey, keySecret: apiSecret } = await getRazorpayKeys();
 
-    // GST logic (optional based on your standard flow, using 0% here for simplicity, can be updated)
-    const GST_RATE = await Setting.getGstRate().catch(() => 0.18);
-    const tax = parseFloat((ebook.price * GST_RATE).toFixed(2));
-    const grandTotal = parseFloat((ebook.price + tax).toFixed(2));
+    const gstConfig = await getGstConfig();
+    const { tax, grandTotal } = applyGst(ebook.price, gstConfig);
 
     const amountPaise = Math.round(grandTotal * 100);
 
@@ -111,7 +109,11 @@ export const ebookCheckoutInit = async (req, res) => {
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
     const rpResponse = await axios.post(
       "https://api.razorpay.com/v1/orders",
-      { amount: amountPaise, currency: "INR" },
+      {
+        amount: amountPaise,
+        currency: "INR",
+        notes: gstNotesFromConfig(gstConfig),
+      },
       { headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` } }
     );
 
@@ -150,10 +152,9 @@ export const ebookCheckoutVerify = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid payment signature" });
     }
 
-    // Payment is valid, create local order
-    const GST_RATE = await Setting.getGstRate().catch(() => 0.18);
-    const tax = parseFloat((ebook.price * GST_RATE).toFixed(2));
-    const grandTotal = parseFloat((ebook.price + tax).toFixed(2));
+    const liveGst = await getGstConfig();
+    const gstConfig = await resolveGstConfigForOrder(razorpay_order_id, liveGst);
+    const { tax, grandTotal, gstRate: GST_RATE } = applyGst(ebook.price, gstConfig);
     const orderNo = await generateOrderNumber();
 
     const order = new Order({

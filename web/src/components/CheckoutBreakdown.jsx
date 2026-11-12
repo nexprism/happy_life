@@ -1,9 +1,11 @@
 import React from 'react'
 
-const CheckoutBreakdown = ({ basePrice = 0, discount = 0, gstRate = 0.18, couponData = null, className = '', compact = false }) => {
+const CheckoutBreakdown = ({ basePrice = 0, discount = 0, gstRate = 0.18, gstEnabled = true, couponData = null, className = '', compact = false }) => {
   const format = (v) => `₹${Number(v || 0).toFixed(2)}`
+  const showGst = gstEnabled !== false && Number(gstRate) > 0
+  const effectiveGstRate = showGst ? Number(gstRate || 0) : 0
   const discountedBase = Math.max(0, basePrice - discount)
-  const gstAmount = discountedBase * Number(gstRate || 0)
+  const gstAmount = discountedBase * effectiveGstRate
   const total = discountedBase + gstAmount
   const savingsPercent = couponData && couponData.discountType === 'percentage' && couponData.discountPercent
 
@@ -35,10 +37,12 @@ const CheckoutBreakdown = ({ basePrice = 0, discount = 0, gstRate = 0.18, coupon
             </div>
           )}
 
-          <div className="flex justify-between items-center text-slate-300">
-            <dt>GST ({(Number(gstRate || 0) * 100).toFixed(0)}%)</dt>
-            <dd className="font-semibold">{format(gstAmount)}</dd>
-          </div>
+          {showGst && (
+            <div className="flex justify-between items-center text-slate-300">
+              <dt>GST ({(effectiveGstRate * 100).toFixed(0)}%)</dt>
+              <dd className="font-semibold">{format(gstAmount)}</dd>
+            </div>
+          )}
 
           <div className="h-[1px] bg-white/10 my-2" />
 
@@ -82,10 +86,12 @@ const CheckoutBreakdown = ({ basePrice = 0, discount = 0, gstRate = 0.18, coupon
           </div>
         )}
 
-        <div className="flex justify-between items-center text-slate-600">
-          <dt>GST ({(Number(gstRate || 0) * 100).toFixed(0)}%)</dt>
-          <dd className="font-semibold text-slate-900">{format(gstAmount)}</dd>
-        </div>
+        {showGst && (
+          <div className="flex justify-between items-center text-slate-600">
+            <dt>GST ({(effectiveGstRate * 100).toFixed(0)}%)</dt>
+            <dd className="font-semibold text-slate-900">{format(gstAmount)}</dd>
+          </div>
+        )}
 
         <div className="h-[1px] bg-slate-200 my-2" />
 
@@ -96,7 +102,9 @@ const CheckoutBreakdown = ({ basePrice = 0, discount = 0, gstRate = 0.18, coupon
       </dl>
 
       <p className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
-        You will be charged the exact amount above. Taxes are computed after discounts are applied.
+        {showGst
+          ? 'You will be charged the exact amount above. Taxes are computed after discounts are applied.'
+          : 'You will be charged the exact amount above. GST is not applied to this order.'}
       </p>
     </div>
   )

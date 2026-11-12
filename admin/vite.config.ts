@@ -23,8 +23,14 @@ export default defineConfig({
     port: 5174,
     allowedHosts: true,
     proxy: {
+      // Same-origin API in dev — avoids browser CORS on login and other JWT routes
+      '/api': {
+        target: 'http://127.0.0.1:5000',
+        changeOrigin: true,
+        secure: false,
+      },
       '/uploads': {
-        target: 'https://api.happylifeastro.school',
+        target: 'http://127.0.0.1:5000',
         changeOrigin: true,
         secure: false,
       },

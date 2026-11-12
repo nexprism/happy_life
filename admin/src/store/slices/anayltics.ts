@@ -79,7 +79,7 @@ export const fetchUserAnalytics = createAsyncThunk(
     'analytics/fetchUserAnalytics',
     async (userId: string, { rejectWithValue }) => {
         try {
-            const response = await axiosInstance.get(`/api/analytics/users/${userId}/analytics`,
+            const response = await axiosInstance.get(`/analytics/users/${userId}/analytics`,
                 {
                     headers: {
                         'Content-Type': 'application/json',

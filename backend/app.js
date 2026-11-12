@@ -37,13 +37,22 @@ const ALLOWED_ORIGINS = [
   "http://localhost:5000",
 ].filter(Boolean);
 
+const isNonProduction = process.env.NODE_ENV !== "production";
+
 const corsOptions = {
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile apps, curl, Postman, server-to-server)
     if (!origin) return callback(null, true);
     // Allow any localhost port for local development
-    if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
-    
+    if (/^https?:\/\/localhost(:\d+)?$/i.test(origin)) return callback(null, true);
+    if (/^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin)) return callback(null, true);
+    if (isNonProduction && /^https?:\/\/192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$/i.test(origin)) {
+      return callback(null, true);
+    }
+    if (isNonProduction && /^https?:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$/i.test(origin)) {
+      return callback(null, true);
+    }
+
     if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
     // Deny unknown origins
     callback(new Error('Origin not allowed by CORS'));

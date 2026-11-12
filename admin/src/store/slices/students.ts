@@ -71,8 +71,6 @@ interface StudentState {
   };
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BASE_URL || "https://happy-life-sx03.onrender.com";
-
 export const fetchAllStudents = createAsyncThunk<
   { students: Student[]; pagination: StudentState["pagination"] },
   FetchStudentsParams
@@ -108,7 +106,7 @@ export const fetchAllStudents = createAsyncThunk<
     }
 
     const response = await axiosInstance.get(
-      `${API_BASE_URL}/students?${queryParams.toString()}`
+      `/students?${queryParams.toString()}`
     );
 
     const data = response.data?.data;
@@ -139,7 +137,7 @@ export const banStudent = createAsyncThunk<
 >("students/banStudent", async (payload, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.put(
-      `${API_BASE_URL}/ban-shadow-ban`,
+      '/ban-shadow-ban',
       payload
     );
     return response.data?.data;
@@ -154,7 +152,7 @@ export const unbanStudent = createAsyncThunk<
 >("students/unbanStudent", async (payload, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.put(
-      `${API_BASE_URL}/unban-user`,
+      '/unban-user',
       payload
     );
     return response.data?.data;
@@ -168,7 +166,7 @@ export const fetchStudentById = createAsyncThunk<Student, string>(
   async (id, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get(
-        `${API_BASE_URL}/students/${id}`
+        `/students/${id}`
       );
       const student = response.data?.data?.student;
       return student;
@@ -183,7 +181,7 @@ export const deleteStudent = createAsyncThunk<string, string>(
   "students/delete",
   async (id, { rejectWithValue }) => {
     try {
-      await axiosInstance.delete(`${API_BASE_URL}/students/${id}`);
+      await axiosInstance.delete(`/students/${id}`);
       return id;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -209,7 +207,7 @@ export const disableDripForModule = createAsyncThunk<
   async ({ moduleId, userId }, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post(
-        `${API_BASE_URL}/module/${moduleId}/disable-drip`,
+        `/module/${moduleId}/disable-drip`,
         { userId }
       );
       return response.data?.data;
@@ -224,7 +222,7 @@ export const fetchStudentAnalytics = createAsyncThunk<any, string>(
   async (studentId, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get(
-        `${API_BASE_URL}/students/${studentId}/analytics`
+        `/students/${studentId}/analytics`
       );
       return response.data?.data;
     } catch (error: any) {
@@ -241,7 +239,7 @@ export const disableDripForUser = createAsyncThunk<
   async ({ courseId, userId }, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post(
-        `${API_BASE_URL}/courses/${courseId}/disable-drip`,
+        `/courses/${courseId}/disable-drip`,
         { userId }
       );
       return response.data?.data;
@@ -263,7 +261,7 @@ export const createStudent = createAsyncThunk<Student, CreateStudentPayload>(
   async (payload, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post(
-        `${API_BASE_URL}/create-user`,
+        '/create-user',
         payload
       );
       return response.data?.data?.student;

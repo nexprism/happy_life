@@ -9,7 +9,8 @@ const settingSchema = new Schema(
   { timestamps: true }
 );
 
-// Create a default GST rate setting if it doesn't exist
+// Stored GST fraction (0.18 = 18%). Charge paths must use getGstConfig() so
+// gstEnabled can zero the effective rate without losing the saved percent.
 settingSchema.statics.getGstRate = async function () {
   let setting = await this.findOne({ key: "gstRate" });
   if (!setting) {
@@ -20,6 +21,26 @@ settingSchema.statics.getGstRate = async function () {
     });
   }
   return parseFloat(setting.value);
+};
+
+settingSchema.statics.getGstEnabled = async function () {
+  let setting = await this.findOne({ key: "gstEnabled" });
+  if (!setting) {
+    setting = await this.create({
+      key: "gstEnabled",
+      value: true,
+      description: "When true, GST is added to website totals and Razorpay charges",
+    });
+  }
+  if (
+    setting.value === false ||
+    setting.value === "false" ||
+    setting.value === 0 ||
+    setting.value === "0"
+  ) {
+    return false;
+  }
+  return true;
 };
 
 // CHANGE: Added method to get default enrolledStudentsCount

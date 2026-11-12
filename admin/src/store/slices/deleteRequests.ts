@@ -49,8 +49,6 @@ interface FetchDeleteRequestsParams {
   sort?: Record<string, any>;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BASE_URL || "https://happy-life-sx03.onrender.com";
-
 // Fetch delete requests with pagination and filters
 export const fetchDeleteRequests = createAsyncThunk(
   "deleteRequests/fetchAll",
@@ -92,11 +90,9 @@ export const fetchDeleteRequests = createAsyncThunk(
         });
       }
       
-      const url = `${API_BASE_URL}/delete-account/all${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const path = `/delete-account/all${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
       
-      console.log('Fetching delete requests from:', url); // Debug log
-      
-      const response = await axiosInstance.get(url, {
+      const response = await axiosInstance.get(path, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -154,7 +150,7 @@ export const fetchDeleteRequest = createAsyncThunk(
       }
       
       const response = await axiosInstance.get(
-        `${API_BASE_URL}/delete-account/${id}`,
+        `/delete-account/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -184,7 +180,7 @@ export const updateDeleteRequestStatus = createAsyncThunk(
         return rejectWithValue("Authentication token not found");
       }
       const response = await axiosInstance.put(
-        `${API_BASE_URL}/delete-account/${id}`,
+        `/delete-account/${id}`,
         { status },
         {
           headers: {

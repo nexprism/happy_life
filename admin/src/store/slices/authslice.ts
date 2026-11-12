@@ -31,7 +31,7 @@ export const login = createAsyncThunk<
 >("auth/login", async (credentials, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.post<ApiResponse<AuthResponse>>(
-      `${getApiUrl()}/login`,
+      '/login',
       {
         email: credentials.email,
         password: credentials.password,
@@ -90,7 +90,7 @@ export const signup = createAsyncThunk<
 >("auth/signup", async (userData, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.post<ApiResponse<AuthResponse>>(
-      `${getApiUrl()}/signup`,
+      '/signup',
       {
         email: userData.email,
         password: userData.password,
@@ -187,7 +187,7 @@ export const checkAuthStatus = createAsyncThunk<
         }
 
         const response = await axiosInstance.get<ApiResponse<{ user: User }>>(
-          `${getApiUrl()}/me`,
+          '/me',
           { headers, withCredentials: true }
         );
 
@@ -234,8 +234,8 @@ export const checkAuthStatus = createAsyncThunk<
       if (token !== "cookie-session") {
         fallbackHeaders["Authorization"] = `Bearer ${token}`;
       }
-      const response = await axios.get<ApiResponse<{ user: User }>>(
-        `${getApiUrl()}/me`,
+      const response = await axiosInstance.get<ApiResponse<{ user: User }>>(
+        '/me',
         {
           headers: fallbackHeaders,
           withCredentials: true,

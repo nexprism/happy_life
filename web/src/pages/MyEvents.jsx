@@ -1,12 +1,18 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
+import { useDispatch, useSelector } from 'react-redux';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
+import WhatsappCommunityBanner from '../components/dashboard/WhatsappCommunityBanner';
 import { useLanguage } from '../context/LanguageContext';
 import authorizedFetch from '../utils/apiClient';
+import { fetchSettings } from '../redux/slices/configSlice';
+import { isEligibleForWhatsappCommunity } from '../utils/whatsappCommunityEligibility';
 
 const MyEvents = () => {
   const containerRef = useRef(null);
+  const dispatch = useDispatch();
+  const { settings } = useSelector((state) => state.config);
   const { t } = useLanguage();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,8 +31,17 @@ const MyEvents = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    dispatch(fetchSettings());
     fetchMyEvents();
-  }, []);
+  }, [dispatch]);
+
+  const showWhatsappCommunity = useMemo(
+    () => isEligibleForWhatsappCommunity(events),
+    [events]
+  );
+
+  const whatsappCommunityHref =
+    settings?.whatsappCommunityLink || 'https://chat.whatsapp.com/invite';
 
   const fetchMyEvents = async () => {
     setLoading(true);
@@ -133,6 +148,10 @@ const MyEvents = () => {
             </Link>
           </div>
         </div>
+
+        {!loading && showWhatsappCommunity && (
+          <WhatsappCommunityBanner whatsappHref={whatsappCommunityHref} />
+        )}
 
         {/* Search & Filter Controls */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -360,7 +379,7 @@ const MyEvents = () => {
                         ) : null}
 
                         <a
-                          href="https://chat.whatsapp.com/"
+                          href={whatsappCommunityHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex-1 py-2 px-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-xl text-[11px] font-bold text-center transition flex items-center justify-center gap-1.5"

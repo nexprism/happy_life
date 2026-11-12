@@ -18,7 +18,8 @@ import {
   CheckCircle,
   Clock,
   UserPlus,
-  ExternalLink
+  ExternalLink,
+  Percent
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 const Home: React.FC = () => {
@@ -33,6 +34,9 @@ const Home: React.FC = () => {
   const [updatingSetting, setUpdatingSetting] = useState<boolean>(false);
   const [whatsappLink, setWhatsappLink] = useState<string>('');
   const [savingWhatsappLink, setSavingWhatsappLink] = useState<boolean>(false);
+  const [gstEnabled, setGstEnabled] = useState<boolean>(true);
+  const [gstPercent, setGstPercent] = useState<string>('18');
+  const [savingGst, setSavingGst] = useState<boolean>(false);
 
   useEffect(() => {
     dispatch(fetchOverview());
@@ -48,6 +52,16 @@ const Home: React.FC = () => {
           }
           if (s.whatsappCommunityLink) {
             setWhatsappLink(String(s.whatsappCommunityLink));
+          }
+          if (s.gstEnabled !== undefined) {
+            setGstEnabled(s.gstEnabled !== false && s.gstEnabled !== 'false' && s.gstEnabled !== 0);
+          }
+          if (s.gstRate !== undefined && s.gstRate !== null) {
+            const rate = Number(s.gstRate);
+            if (Number.isFinite(rate)) {
+              const percent = rate > 1 ? rate : rate * 100;
+              setGstPercent(String(Number(percent.toFixed(2))));
+            }
           }
         }
       } catch (err) {
@@ -75,6 +89,49 @@ const Home: React.FC = () => {
       setUpdatingSetting(false);
     }
   };
+
+  const handleToggleGst = async () => {
+    const nextVal = !gstEnabled;
+    setGstEnabled(nextVal);
+    setSavingGst(true);
+    try {
+      await axiosInstance.put('/settings', {
+        gstEnabled: nextVal,
+      });
+      toast.success(nextVal ? 'GST is now ON for website pricing' : 'GST is now OFF — prices will not include tax');
+    } catch (err) {
+      setGstEnabled(!nextVal);
+      toast.error('Failed to update GST toggle');
+      console.error(err);
+    } finally {
+      setSavingGst(false);
+    }
+  };
+
+  const handleSaveGstPercent = async () => {
+    const percent = parseFloat(gstPercent);
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+      toast.error('GST percent must be between 0 and 100');
+      return;
+    }
+    setSavingGst(true);
+    try {
+      await axiosInstance.put('/settings', {
+        gstEnabled,
+        gstRate: percent / 100,
+      });
+      setGstPercent(String(Number(percent.toFixed(2))));
+      toast.success(`GST rate saved at ${Number(percent.toFixed(2))}%`);
+    } catch (err) {
+      toast.error('Failed to save GST rate');
+      console.error(err);
+    } finally {
+      setSavingGst(false);
+    }
+  };
+
+  const gstPreviewAmount = gstEnabled ? (1000 * (parseFloat(gstPercent) || 0)) / 100 : 0;
+  const gstPreviewTotal = 1000 + gstPreviewAmount;
 
   const handleSaveWhatsappLink = async () => {
     if (!whatsappLink.trim()) {
@@ -273,6 +330,77 @@ const Home: React.FC = () => {
               )}
             </button>
           </div>
+        </div>
+
+        {/* GST tax setting */}
+        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-5 mb-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+            <div className="flex items-center space-x-3.5">
+              <div className={`p-3 rounded-xl transition-colors ${gstEnabled ? 'bg-amber-50 text-amber-600' : 'bg-gray-100 text-gray-400'}`}>
+                <Percent className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h3 className="text-base font-semibold text-gray-900">GST on website pricing</h3>
+                  <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${
+                    gstEnabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    {gstEnabled ? 'On' : 'Off'}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  When on, GST is added on top of course, event, ebook, and test-series prices at checkout. When off, customers pay the listed price only. Changing this does not alter past invoices.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-3 self-end sm:self-center">
+              <span className="text-xs font-medium text-gray-500">
+                {savingGst ? 'Saving...' : gstEnabled ? 'Enabled' : 'Disabled'}
+              </span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="sr-only peer"
+                  checked={gstEnabled}
+                  disabled={savingGst}
+                  onChange={handleToggleGst}
+                />
+                <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-amber-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+              </label>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div className="flex-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">GST percent</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.01}
+                  value={gstPercent}
+                  onChange={(e) => setGstPercent(e.target.value)}
+                  disabled={savingGst}
+                  className="w-full px-4 py-2.5 pr-10 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all text-gray-800"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">%</span>
+              </div>
+            </div>
+            <button
+              onClick={handleSaveGstPercent}
+              disabled={savingGst}
+              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
+            >
+              {savingGst ? 'Saving...' : 'Save GST rate'}
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 mt-3">
+            Preview on ₹1,000 after discount:{' '}
+            {gstEnabled
+              ? `GST = ₹${gstPreviewAmount.toFixed(2)}, total = ₹${gstPreviewTotal.toFixed(2)}`
+              : 'GST off — total = ₹1,000.00'}
+          </p>
         </div>
 
         {/* Stats Cards */}

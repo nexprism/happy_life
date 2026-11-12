@@ -1,6 +1,6 @@
 import EventService from '../service/EventService.js';
 import getRazorpayInstance, { getRazorpayKeys } from '../config/razorpay.js';
-import Setting from '../models/setting.js';
+import { applyGst, getGstConfig, gstNotesFromConfig } from '../utils/gst.js';
 import User from '../models/user.js';
 import Event from '../models/Event.js';
 import crypto from 'crypto';
@@ -305,10 +305,9 @@ export const checkRegisterForEvent = async (req, res) => {
       amount = parseFloat(event.price.toString());
     }
 
-    const GST_RATE = await Setting.getGstRate();
+    const gstConfig = await getGstConfig();
     const subTotal = amount;
-    const tax = parseFloat((subTotal * GST_RATE).toFixed(2));
-    const total = parseFloat(subTotal) + parseFloat(tax);
+    const { grandTotal: total } = applyGst(subTotal, gstConfig);
 
     if (amount > 0) {
       const currency = "INR";
@@ -322,6 +321,7 @@ export const checkRegisterForEvent = async (req, res) => {
           description: `Registration for event: ${event.title}`,
           guestName: guestName || "Guest User",
           guestEmail: guestEmail,
+          ...gstNotesFromConfig(gstConfig),
         }
       };
       const order = await razorpay.orders.create(orderOptions);

@@ -33,6 +33,7 @@ import QuizSubmission from "../models/QuizSubmission.js";
 import AssignmentSubmission from "../models/assignmentSubmission.js";
 import CourseChatRoom from "../models/CourseChatRoom.js"; // Added import for CourseChatRoom
 import { runInTransaction } from "../utils/db/runInTransaction.js";
+import { applyGst, computeGstForCharge, getGstConfig, gstNotesFromConfig } from "../utils/gst.js";
 
 
 const userService = new UserService();
@@ -620,10 +621,12 @@ function renderInvoiceHtml(order, guestUser, company) {
               <span class="summary-label">Discount</span>
               <span class="summary-value">-₹${parseFloat(order.discount).toFixed(2)}</span>
             </div>
+            ${parseFloat(order.gstRate) > 0 ? `
             <div class="summary-row">
               <span class="summary-label">GST (${parseFloat(order.gstRate) * 100}%)</span>
               <span class="summary-value">₹${parseFloat(order.tax).toFixed(2)}</span>
             </div>
+            ` : ""}
             <div class="summary-row">
               <span class="summary-label">Total Amount</span>
               <span class="summary-value">₹${parseFloat(order.grandTotal).toFixed(2)}</span>
@@ -786,17 +789,12 @@ export const checkout = async (req, res) => {
       couponToRedeem = validationResult.coupon._id;
     }
 
-    // Step 4: Fetch GST rate
-    let GST_RATE;
-    try {
-      GST_RATE = await Setting.getGstRate(); // Get GST rate (defaults to 0.18)
-    } catch (err) {
-      console.error("Error fetching GST rate:", err);
-      return res.status(500).json({ message: "Failed to fetch GST rate", error: err.message });
-    }
+    // Step 4: GST — snapshot from the Razorpay order when present so an admin
+    // toggle mid-checkout cannot change the charged amount after the user paid.
     const taxableAmount = subTotal - discount;
-    const tax = parseFloat((taxableAmount * GST_RATE).toFixed(2)); // Calculate GST
-    const grandTotal = parseFloat((taxableAmount + tax).toFixed(2)); // Add GST to grand total
+    const { tax, grandTotal, gstRate: GST_RATE } = await computeGstForCharge(taxableAmount, {
+      razorpayOrderId: req.body.orderId,
+    });
 
     // Step 4.5: SECURITY & REPLAY PROTECTION (F02, F03)
     const paymentId = req.body.paymentId;
@@ -1787,10 +1785,10 @@ export const checkOrder = async (req, res) => {
         return res.status(400).json({ message: err.message, is_valid: false });
       }
     }
-    const GST_RATE = await Setting.getGstRate();
+    const gstConfig = await getGstConfig();
     const taxableAmount = parseFloat(amount) - parseFloat(discount);
-    const tax = parseFloat((taxableAmount * GST_RATE).toFixed(2));
-    amount = parseFloat((taxableAmount + tax).toFixed(2));
+    const { grandTotal } = applyGst(taxableAmount, gstConfig);
+    amount = grandTotal;
 
     if (amount > 0) {
       const currency = "INR";
@@ -1807,6 +1805,7 @@ export const checkOrder = async (req, res) => {
           courseId: validCourseId || '',
           courseBundleId: validBundleId || '',
           coursePlanId: validPlanId || '',
+          ...gstNotesFromConfig(gstConfig),
         }
       };
 
@@ -2572,17 +2571,12 @@ export const buyNow = async (req, res) => {
       }
     }
 
-    // Step 4: Fetch GST rate
-    let GST_RATE;
-    try {
-      GST_RATE = await Setting.getGstRate(); // Get GST rate (defaults to 0.18)
-    } catch (err) {
-      console.error("Error fetching GST rate:", err);
-      return res.status(500).json({ message: "Failed to fetch GST rate", error: err.message });
-    }
+    // Step 4: GST — snapshot from the Razorpay order when present so an admin
+    // toggle mid-checkout cannot change the charged amount after the user paid.
     const taxableAmount = subTotal - discount;
-    const tax = parseFloat((taxableAmount * GST_RATE).toFixed(2)); // Calculate GST
-    const grandTotal = parseFloat((taxableAmount + tax).toFixed(2)); // Add GST to grand total
+    const { tax, grandTotal, gstRate: GST_RATE } = await computeGstForCharge(taxableAmount, {
+      razorpayOrderId: req.body.orderId,
+    });
 
     // Step 4.5: SECURITY & REPLAY PROTECTION (F02, F03)
     let effectiveProvider = paymentProvider;

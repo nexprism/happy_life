@@ -11,8 +11,6 @@ interface EnrollStudentPopupProps {
   studentId?: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BASE_URL || "https://happy-life-sx03.onrender.com";
-
 const EnrollStudentPopup: React.FC<EnrollStudentPopupProps> = ({ open, onClose, studentId }) => {
   const dispatch = useAppDispatch<any>();
   const { loading } = useAppSelector((state: any) => state.students);
@@ -63,7 +61,7 @@ const EnrollStudentPopup: React.FC<EnrollStudentPopupProps> = ({ open, onClose, 
         params.append("sort", JSON.stringify({ createdAt: "desc" }));
         params.append("limit", "200000");
         const res = await axiosInstance.get(
-          `${API_BASE_URL}/students?${params.toString()}`
+          `/students?${params.toString()}`
         );
         setStudentOptions(res.data?.data?.students || []);
       } catch {

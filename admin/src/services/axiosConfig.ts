@@ -5,10 +5,28 @@ export const getApiBaseUrl = (): string => {
   const envUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BASE_URL;
 
   if (envUrl) {
-    return envUrl.replace(/\/+$/, '');
+    const trimmed = String(envUrl).replace(/\/+$/, '');
+    // Relative base (e.g. /api) — use Vite proxy in dev, no cross-origin CORS
+    if (trimmed.startsWith('/')) {
+      return trimmed;
+    }
+    return trimmed;
   }
 
   return 'https://api.happylifeastro.school';
+};
+
+/** Absolute backend origin for media/uploads (not proxied paths). */
+export const getMediaBaseUrl = (): string => {
+  const imageUrl = import.meta.env.VITE_IMAGE_URL || import.meta.env.VITE_BASE_URL_ADMIN;
+  if (imageUrl && String(imageUrl).startsWith('http')) {
+    return String(imageUrl).replace(/\/+$/, '');
+  }
+  const api = getApiBaseUrl();
+  if (api.startsWith('http')) {
+    return api.replace(/\/api\/v1\/?$/, '').replace(/\/api\/?$/, '');
+  }
+  return 'http://127.0.0.1:5000';
 };
 
 const axiosInstance: AxiosInstance = axios.create({
@@ -23,7 +41,19 @@ const axiosInstance: AxiosInstance = axios.create({
 // Request interceptor — attaches the JWT from localStorage to every request
 axiosInstance.interceptors.request.use(
   (config: import('axios').InternalAxiosRequestConfig): import('axios').InternalAxiosRequestConfig => {
-    config.baseURL = getApiBaseUrl();
+    const baseURL = getApiBaseUrl();
+    config.baseURL = baseURL;
+
+    // Dev proxy uses baseURL `/api`; some calls still prefix `/api` in the url — avoid `/api/api/...`
+    if (
+      baseURL.startsWith('/') &&
+      typeof config.url === 'string' &&
+      (config.url === baseURL || config.url.startsWith(`${baseURL}/`))
+    ) {
+      const stripped = config.url.slice(baseURL.length);
+      config.url = stripped.startsWith('/') ? stripped : `/${stripped}`;
+    }
+
     const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
 
     // Only attach real JWTs — skip the sentinel used for cookie-based sessions

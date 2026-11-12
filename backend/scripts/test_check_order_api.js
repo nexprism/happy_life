@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import Course from '../models/Course.js';
-import Setting from '../models/setting.js';
+import { applyGst, getGstConfig, gstNotesFromConfig } from '../utils/gst.js';
 import { getRazorpayInstance, getRazorpayKeys } from '../config/razorpay.js';
 
 async function testCheckOrderFlow() {
@@ -26,15 +26,14 @@ async function testCheckOrderFlow() {
       ? parseFloat(course.salePrice)
       : parseFloat(course.price || 0);
 
-    const GST_RATE = await Setting.getGstRate();
-    const tax = parseFloat((price * GST_RATE).toFixed(2));
-    const total = parseFloat((price + tax).toFixed(2));
+    const gstConfig = await getGstConfig();
+    const { grandTotal: total } = applyGst(price, gstConfig);
 
     const orderOptions = {
       amount: Math.round(total * 100),
       currency: 'INR',
       receipt: `test_${Date.now()}`,
-      notes: { courseId: course._id.toString() }
+      notes: { courseId: course._id.toString(), ...gstNotesFromConfig(gstConfig) }
     };
 
     const order = await razorpay.orders.create(orderOptions);

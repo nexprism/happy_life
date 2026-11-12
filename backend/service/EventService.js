@@ -1,6 +1,6 @@
 import Event from '../models/Event.js';
 import mongoose from 'mongoose';
-import Setting from '../models/setting.js';
+import { applyGst, getGstConfig, resolveGstConfigForOrder } from '../utils/gst.js';
 import fs from 'fs';
 import path from 'path';
 import User from '../models/user.js';
@@ -75,14 +75,12 @@ class EventService {
         .populate('organizer', 'fullName email')
         .lean();
 
-        const GST_RATE = await Setting.getGstRate();
+        const gstConfig = await getGstConfig();
         events.forEach(event => {
-          //add gst in  price if price > 0
           if(event.price && event.price > 0){
-            event.GST_RATE = GST_RATE;
             const price = parseFloat(event.price.toString());
-            const tax = parseFloat((price * GST_RATE).toFixed(2));
-            const priceWithTax = parseFloat((price + tax).toFixed(2));
+            const { tax, grandTotal: priceWithTax, gstRate } = applyGst(price, gstConfig);
+            event.GST_RATE = gstRate;
             event.originalPrice = price;
             event.tax = tax;
             event.price = priceWithTax;
@@ -113,13 +111,11 @@ class EventService {
 
       if (!event) throw new Error('Event not found');
 
-      //add GST_RATE and price with tax if price > 0
-      const GST_RATE = await Setting.getGstRate();
+      const gstConfig = await getGstConfig();
       if(event.price && event.price > 0){
-        event.GST_RATE = GST_RATE;
         const price = parseFloat(event.price.toString());
-        const tax = parseFloat((price * GST_RATE).toFixed(2));
-        const priceWithTax = parseFloat((price + tax).toFixed(2));
+        const { tax, grandTotal: priceWithTax, gstRate } = applyGst(price, gstConfig);
+        event.GST_RATE = gstRate;
         event.originalPrice = price;
         event.tax = tax;
         event.price = priceWithTax;
@@ -252,11 +248,12 @@ class EventService {
       const ticketPrice = event.price || 0;
       const ticketNo = await this.generateTicketNumber();
 
-      // Calculate taxes and total
-      const GST_RATE = await Setting.getGstRate();
       const subTotal = ticketPrice;
-      const tax = parseFloat((subTotal * GST_RATE).toFixed(2));
-      const total = parseFloat(subTotal) + parseFloat(tax);
+      const liveGst = await getGstConfig();
+      const gstConfig = ticketData.orderId
+        ? await resolveGstConfigForOrder(ticketData.orderId, liveGst)
+        : liveGst;
+      const { tax, grandTotal: total, gstRate: GST_RATE } = applyGst(subTotal, gstConfig);
 
       // Razorpay payment verification and capture logic for paid events
       if (ticketPrice > 0 && ticketData.paymentId && ticketData.paymentId !== 'FREE_EVENT' && String(ticketData.paymentId).startsWith('pay_')) {
@@ -426,10 +423,12 @@ class EventService {
                 <td>Event Ticket</td>
                 <td>₹${parseFloat(data.amount.toString()).toFixed(2)}</td>
               </tr>
+              ${Number(data.gstRate) > 0 ? `
               <tr>
                 <td>GST (${(data.gstRate * 100).toFixed(2)}%)</td>
-                <td>₹${data.tax.toFixed(2)}</td>
+                <td>₹${Number(data.tax).toFixed(2)}</td>
               </tr>
+              ` : ""}
               <tr>
                 <td><strong>Total</strong></td>
                 <td><strong>₹${Number(data.total).toFixed(2)}</strong></td>

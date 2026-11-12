@@ -3,7 +3,7 @@ import TestSeriesAttempt from "../models/TestSeriesAttempt.js";
 import TestSeriesSubmission from "../models/TestSeriesSubmission.js";
 import Order from "../models/Order.js";
 import User from "../models/user.js";
-import Setting from "../models/setting.js";
+import { applyGst, getGstConfig, gstNotesFromConfig, resolveGstConfigForOrder } from "../utils/gst.js";
 import { generateOrderNumber } from "../utils/generateOrderNo.js";
 import axios from 'axios';
 import crypto from 'crypto';
@@ -275,15 +275,18 @@ export const testSeriesCheckoutInit = async (req, res) => {
 
     const { keyId: apiKey, keySecret: apiSecret } = await getRazorpayKeys();
 
-    const GST_RATE = await Setting.getGstRate().catch(() => 0.18);
-    const tax = parseFloat((testSeries.price * GST_RATE).toFixed(2));
-    const grandTotal = parseFloat((testSeries.price + tax).toFixed(2));
+    const gstConfig = await getGstConfig();
+    const { grandTotal } = applyGst(testSeries.price, gstConfig);
     const amountPaise = Math.round(grandTotal * 100);
 
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
     const rpResponse = await axios.post(
       "https://api.razorpay.com/v1/orders",
-      { amount: amountPaise, currency: "INR" },
+      {
+        amount: amountPaise,
+        currency: "INR",
+        notes: gstNotesFromConfig(gstConfig),
+      },
       { headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` } }
     );
 
@@ -320,9 +323,9 @@ export const testSeriesCheckoutVerify = async (req, res) => {
       return res.status(404).json({ success: false, message: "Test Series not found" });
     }
 
-    const GST_RATE = await Setting.getGstRate().catch(() => 0.18);
-    const tax = parseFloat((testSeries.price * GST_RATE).toFixed(2));
-    const grandTotal = parseFloat((testSeries.price + tax).toFixed(2));
+    const liveGst = await getGstConfig();
+    const gstConfig = await resolveGstConfigForOrder(razorpay_order_id, liveGst);
+    const { tax, grandTotal, gstRate: GST_RATE } = applyGst(testSeries.price, gstConfig);
     const orderNo = await generateOrderNumber();
 
     const order = new Order({

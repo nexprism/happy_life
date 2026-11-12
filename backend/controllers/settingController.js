@@ -1,4 +1,5 @@
 import Setting from '../models/setting.js';
+import { coerceGstEnabled, getGstConfig, normalizeGstRate } from '../utils/gst.js';
 
 const SENSITIVE_SETTING_KEYS = new Set([
   'RAZORPAY_KEY_SECRET',
@@ -45,6 +46,12 @@ export const getSettings = async (req, res) => {
       }
     });
 
+    if (keys.includes('gstEnabled') || keys.includes('gstRate')) {
+      const gst = await getGstConfig();
+      if (keys.includes('gstEnabled')) result.gstEnabled = gst.enabled;
+      if (keys.includes('gstRate')) result.gstRate = gst.rate;
+    }
+
     return res.status(200).json({
       message: "Settings retrieved successfully",
       settings: result
@@ -73,6 +80,11 @@ export const getAllSettings = async (req, res) => {
       result[setting.key] = setting.value;
     });
 
+    // Always expose canonical GST keys (stored rate + toggle) for checkout/admin.
+    const gst = await getGstConfig();
+    result.gstEnabled = gst.enabled;
+    result.gstRate = gst.rate;
+
     return res.status(200).json({
       message: "All settings retrieved successfully",
       settings: result
@@ -96,7 +108,25 @@ export const updateSettings = async (req, res) => {
     }
 
     const updatedSettings = {};
-    for (const [key, value] of Object.entries(updates)) {
+    for (const [key, rawValue] of Object.entries(updates)) {
+      let value = rawValue;
+      try {
+        if (key === "gstEnabled") {
+          value = coerceGstEnabled(rawValue);
+        } else if (key === "gstRate" || key === "gstRatePercent") {
+          value = normalizeGstRate(rawValue);
+          const setting = await Setting.findOneAndUpdate(
+            { key: "gstRate" },
+            { value, description: "Default GST rate for order calculations" },
+            { new: true, upsert: true }
+          );
+          updatedSettings.gstRate = setting.value;
+          continue;
+        }
+      } catch (validationErr) {
+        return res.status(400).json({ message: validationErr.message });
+      }
+
       const setting = await Setting.findOneAndUpdate(
         { key },
         { value },
