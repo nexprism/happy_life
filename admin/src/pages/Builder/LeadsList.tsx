@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   Clock,
   Check,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -34,6 +36,11 @@ export default function LeadsList() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedTemplate, setSelectedTemplate] = useState(templateIdParam);
   const [selectedLead, setSelectedLead] = useState<BuilderLead | null>(null);
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Fetch templates for filter dropdown
   useEffect(() => {
@@ -51,12 +58,16 @@ export default function LeadsList() {
     try {
       setLoading(true);
       const res = await builderService.getAllLeads({
-        search: search || undefined,
+        page,
+        limit,
+        search: appliedSearch || undefined,
         status: statusFilter !== "all" ? statusFilter : undefined,
         templateId: selectedTemplate || undefined,
       });
       if (res.success) {
         setLeads(res.data || []);
+        setTotal(res.total ?? res.data?.length ?? 0);
+        setTotalPages(res.totalPages ?? 1);
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to fetch leads");
@@ -67,11 +78,13 @@ export default function LeadsList() {
 
   useEffect(() => {
     fetchLeads();
-  }, [selectedTemplate, statusFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch when list query changes
+  }, [page, limit, selectedTemplate, statusFilter, appliedSearch]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchLeads();
+    setPage(1);
+    setAppliedSearch(search.trim());
   };
 
   const handleStatusChange = async (leadId: string, newStatus: string) => {
@@ -95,6 +108,10 @@ export default function LeadsList() {
       if (res.success) {
         toast.success("Lead deleted");
         setLeads((prev) => prev.filter((l) => l._id !== leadId));
+        setTotal((t) => Math.max(0, t - 1));
+        if (leads.length === 1 && page > 1) {
+          setPage((p) => p - 1);
+        }
         if (selectedLead?._id === leadId) setSelectedLead(null);
       }
     } catch (err: any) {
@@ -167,6 +184,11 @@ export default function LeadsList() {
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Manage inquiries, contact information, and consultation requests captured across your landing pages.
+            {!loading && total > 0 && (
+              <span className="block sm:inline sm:ml-2 font-medium text-gray-700 dark:text-gray-300">
+                {total.toLocaleString()} lead{total !== 1 ? "s" : ""} total
+              </span>
+            )}
           </p>
         </div>
 
@@ -199,6 +221,7 @@ export default function LeadsList() {
             <select
               value={selectedTemplate}
               onChange={(e) => {
+                setPage(1);
                 setSelectedTemplate(e.target.value);
                 setSearchParams(e.target.value ? { templateId: e.target.value } : {});
               }}
@@ -219,7 +242,10 @@ export default function LeadsList() {
               (st) => (
                 <button
                   key={st}
-                  onClick={() => setStatusFilter(st)}
+                  onClick={() => {
+                    setPage(1);
+                    setStatusFilter(st);
+                  }}
                   className={`px-2.5 py-1 text-xs font-medium rounded-lg transition capitalize ${
                     statusFilter === st
                       ? "bg-emerald-600 text-white"
@@ -337,6 +363,55 @@ export default function LeadsList() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {!loading && leads.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50/40 dark:bg-gray-800/20">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of{" "}
+              {total.toLocaleString()}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+                Per page
+                <select
+                  value={limit}
+                  onChange={(e) => {
+                    setPage(1);
+                    setLimit(Number(e.target.value));
+                  }}
+                  className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1 text-xs focus:outline-none"
+                >
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                  <option value={100}>100</option>
+                </select>
+              </label>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:pointer-events-none"
+                  title="Previous page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-200 min-w-[4.5rem] text-center">
+                  Page {page} / {Math.max(1, totalPages)}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:pointer-events-none"
+                  title="Next page"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
