@@ -3958,6 +3958,18 @@ export default function TemplateEditor() {
                 {selectedItem.type === "component" && activeComponent?.type === "hero" && (
                   <div className="space-y-3">
                     <div>
+                      <label className="block font-semibold mb-1 text-slate-700">Badge Text</label>
+                      <input
+                        type="text"
+                        value={activeComponent.content.badge || ""}
+                        onChange={(e) =>
+                          updateActiveComponentContent({ badge: e.target.value })
+                        }
+                        placeholder="e.g. LIVE 2-DAYS IMMERSIVE MASTERCLASS"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                      />
+                    </div>
+                    <div>
                       <label className="block font-semibold mb-1 text-slate-700">Headline</label>
                       <input
                         type="text"
