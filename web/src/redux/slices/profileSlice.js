@@ -175,7 +175,8 @@ const profileSlice = createSlice({
       })
       .addCase(updateUserProfile.fulfilled, (state, { payload }) => {
         state.updateLoading = false;
-        state.user = payload.data?.user || payload.data || payload;
+        const updatedUser = payload.data?.user || payload.data || payload;
+        state.user = state.user ? { ...state.user, ...updatedUser } : updatedUser;
       })
       .addCase(updateUserProfile.rejected, (state, { payload }) => {
         state.updateLoading = false;

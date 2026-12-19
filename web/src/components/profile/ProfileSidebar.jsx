@@ -1,6 +1,6 @@
-﻿import React, { useRef } from 'react'
+import React, { useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { updateUserProfile, fetchUserProfile } from '../../redux/slices/profileSlice'
+import { updateUserProfile } from '../../redux/slices/profileSlice'
 import { useLanguage } from '../../context/LanguageContext'
 
 const ProfileSidebar = ({ compact = false }) => {
@@ -30,7 +30,6 @@ const ProfileSidebar = ({ compact = false }) => {
       
       try {
         await dispatch(updateUserProfile(formData)).unwrap()
-        dispatch(fetchUserProfile())
       } catch (err) {
         alert(`Update failed: ${err}`)
       }

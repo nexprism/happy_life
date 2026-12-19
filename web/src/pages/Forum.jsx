@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import EmojiPicker from 'emoji-picker-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -117,13 +117,24 @@ const Forum = () => {
       replies: mapReplies(thread.replies)
   }))
 
-  const tags = ['#Mindset', '#Feedback', '#Paid Ads', '#SEO', '#Client Acquisition', '#Operations']
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  const thisWeekCount = (Array.isArray(threads) ? threads : []).filter(
+    (thread) => thread.createdAt && new Date(thread.createdAt).getTime() >= oneWeekAgo
+  ).length
+  const totalRepliesCount = questions.reduce((sum, q) => sum + (q.repliesCount || 0), 0)
+  const tags = Array.from(
+    new Set(
+      questions
+        .flatMap((q) => q.allTags || [])
+        .map((tag) => String(tag).trim())
+        .filter(Boolean)
+    )
+  ).slice(0, 10)
   const stats = [
-    { label: 'TOTAL TOPICS', value: total || '0' },
-    { label: 'ACTIVE USERS', value: '1423' },
-    { label: 'THIS WEEK', value: '47' }
+    { label: 'TOTAL TOPICS', value: total || questions.length || '0' },
+    { label: 'TOTAL REPLIES', value: String(totalRepliesCount) },
+    { label: 'THIS WEEK', value: String(thisWeekCount) }
   ]
-  const discourseTags = ['#TYPOGRAPHY', '#EDITORIAL', '#GRIDSYSTEMS', '#UXDESIGN', '#ASYMMETRY']
 
 const QuestionCard = ({ question }) => {
     const { t } = useLanguage()
@@ -554,16 +565,18 @@ const QuestionCard = ({ question }) => {
                 <div ref={mobileFilterRef} className="overflow-hidden h-0 opacity-0 bg-card border-x border-b border-border rounded-none">
                     <div className="p-8 flex flex-col gap-14">
                         {/* Tags */}
-                        <div className="flex flex-col gap-6">
-                            <h4 className="font-montserrat text-[9px] font-bold text-description tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30">{t('popularTags')}</h4>
-                            <div className="flex flex-wrap gap-2">
-                                {tags.map((tag) => (
-                                    <button key={tag} className="px-4 py-2 border border-border font-montserrat text-[8px] text-description hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-none">
-                                        {tag}
-                                    </button>
-                                ))}
+                        {tags.length > 0 && (
+                            <div className="flex flex-col gap-6">
+                                <h4 className="font-montserrat text-[9px] font-bold text-description tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30">{t('popularTags')}</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {tags.map((tag) => (
+                                        <button key={tag} className="px-4 py-2 border border-border font-montserrat text-[8px] text-description hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-none">
+                                            {tag}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
 
                         {/* Stats */}
                         <div className="flex flex-col gap-6">
@@ -574,18 +587,6 @@ const QuestionCard = ({ question }) => {
                                         <span className="font-montserrat text-[9px] text-description uppercase">{stat.label}</span>
                                         <span className="font-montserrat text-lg font-bold text-normal">{stat.value}</span>
                                     </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Discourse */}
-                        <div className="flex flex-col gap-6">
-                            <h4 className="font-montserrat text-[9px] font-bold text-description tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30">{t('popularDiscourse')}</h4>
-                            <div className="flex flex-wrap gap-2">
-                                {discourseTags.map((tag) => (
-                                    <button key={tag} className="px-4 py-2 border border-border font-montserrat text-[8px] text-description hover:text-normal transition-all uppercase tracking-widest rounded-none">
-                                        {tag}
-                                    </button>
                                 ))}
                             </div>
                         </div>
@@ -650,16 +651,18 @@ const QuestionCard = ({ question }) => {
                 </div>
 
                 {/* Widget: Popular Tags */}
-              <div className="sidebar-reveal flex flex-col mb-12 gap-8">
-                <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30 mb-2">{t('popularTags')}</h4>
-                <div className="flex flex-wrap gap-3">
-                    {tags.map((tag) => (
-                      <button key={tag} className="px-5 py-3 border border-border bg-card font-montserrat text-[9px] text-description hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-none">
-                        {tag}
-                      </button>
-                    ))}
+              {tags.length > 0 && (
+                <div className="sidebar-reveal flex flex-col mb-12 gap-8">
+                  <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30 mb-2">{t('popularTags')}</h4>
+                  <div className="flex flex-wrap gap-3">
+                      {tags.map((tag) => (
+                        <button key={tag} className="px-5 py-3 border border-border bg-card font-montserrat text-[9px] text-description hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-none">
+                          {tag}
+                        </button>
+                      ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Widget: Stats */}
               <div className="sidebar-reveal flex flex-col mb-12 gap-2">
@@ -674,16 +677,12 @@ const QuestionCard = ({ question }) => {
                 </div>
               </div>
 
-              {/* Widget: Popular Discourse */}
-              <div className="sidebar-reveal flex flex-col mb-12 gap-2">
-                <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase opacity-50 mb-6 underline underline-offset-8 decoration-accent/10">{t('popularDiscourse')}</h4>
-                <div className="flex flex-wrap gap-3">
-                    {discourseTags.map((tag) => (
-                      <button key={tag} className="px-5 py-3 border border-border bg-card font-montserrat text-[9px] text-description hover:text-normal transition-all uppercase tracking-widest rounded-none">
-                        {tag}
-                      </button>
-                    ))}
-                </div>
+              {/* Widget: Community */}
+              <div className="sidebar-reveal flex flex-col mb-12 gap-4">
+                <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30">Community</h4>
+                <p className="font-montserrat text-xs text-description leading-relaxed">
+                  Join the Happy Life community discussion. Share your thoughts, ask questions, and connect with fellow learners.
+                </p>
               </div>
             </div>
 

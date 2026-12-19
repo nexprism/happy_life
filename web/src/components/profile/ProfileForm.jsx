@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { updateUserProfile } from '../../redux/slices/profileSlice'
 import { useLanguage } from '../../context/LanguageContext'
@@ -61,7 +61,7 @@ const ProfileForm = () => {
       {/* -------------------- PROFILE SECTION -------------------- */}
       <div className="space-y-10">
          <div className="flex justify-between items-end border-b border-slate-100 pb-4">
-            <h2 className="font-montserrat text-slate-900 lowercase text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">{t('profile') || 'Profile'} <span className="text-slate-400 font-normal">{t('profileDetails') || 'Details'}</span></h2>
+            <h2 className="font-montserrat text-slate-900 lowercase text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">{t('profileDetails') || 'Profile Details'}</h2>
             <div className="flex gap-4">
                {saveSuccess && (
                   <span className="font-montserrat text-xs text-amber-600 uppercase tracking-widest flex items-center gap-2 font-bold">

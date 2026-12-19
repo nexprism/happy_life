@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import { useDispatch, useSelector } from 'react-redux';
@@ -137,7 +137,7 @@ const DashboardSupport = () => {
                         
                         <div className="text-right group relative hidden md:block">
                            <p className="font-montserrat text-[9px] text-slate-500 uppercase tracking-[0.4em] mb-1 font-bold">{t('activeDispatches')}</p>
-                           <p className="font-montserrat text-3xl md:text-5xl text-slate-900 leading-none font-bold tracking-tighter">04</p>
+                           <p className="font-montserrat text-3xl md:text-5xl text-slate-900 leading-none font-bold tracking-tighter">{String(tickets?.length || 0).padStart(2, '0')}</p>
                            <div className="absolute -bottom-2 right-0 w-12 h-[2px] bg-amber-400 group-hover:w-full transition-all duration-700" />
                         </div>
                     </div>
@@ -354,34 +354,26 @@ const DashboardSupport = () => {
                                 </div>
                             </div>
 
-                            {/* Submit Section (Strategic Action) */}
-                            <div className="pt-24 pb-20 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 items-center gap-20 support-reveal opacity-0">
-                                <div className="space-y-8">
-                                    <h2 className="font-montserrat text-slate-900 text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">
-                                       {t('establishCommunication')}
-                                    </h2>
-                                    <p className="font-montserrat text-xs text-slate-600 leading-[2] uppercase tracking-widest max-w-md font-medium">
-                                       {t('operativesResponseDesc')}
-                                    </p>
-                                    <div className="pt-6">
-                                        <button 
-                                            onClick={handleSubmit}
-                                            disabled={submitting}
-                                            className="bg-amber-400 text-slate-950 px-10 py-5 rounded-xl font-montserrat text-xs font-black uppercase tracking-[0.3em] hover:scale-105 active:scale-95 transition-all shadow-sm disabled:opacity-50"
-                                        >
-                                            {submitting ? 'PROTOCOL INITIATED...' : t('submitDispatch')}
-                                        </button>
-                                        {error && <p className="font-montserrat text-[9px] text-red-500 uppercase tracking-widest mt-4">{error}</p>}
+                            {/* Submit Section */}
+                            <div className="pt-8 border-t border-slate-200 support-reveal opacity-0">
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                                    <div className="space-y-1.5 max-w-xl">
+                                        <h2 className="font-montserrat text-slate-900 text-lg sm:text-xl font-bold tracking-tight">
+                                            Ready to submit your support request?
+                                        </h2>
+                                        <p className="font-montserrat text-xs text-slate-600 leading-relaxed">
+                                            Our support team typically responds within 24 hours.
+                                        </p>
+                                        {error && <p className="font-montserrat text-xs text-red-600 font-semibold pt-1">{error}</p>}
                                     </div>
-                                </div>
-                                
-                                <div className="relative group overflow-hidden border border-slate-200 rounded-3xl aspect-video md:aspect-square lg:aspect-auto h-full min-h-[300px] shadow-sm">
-                                    <img 
-                                      src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1200" 
-                                      alt="Support Protocol Visual" 
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-all duration-[2s]"
-                                    />
-                                    <div className="absolute inset-0 bg-slate-900/10 mix-blend-multiply" />
+                                    <button 
+                                        type="button"
+                                        onClick={handleSubmit}
+                                        disabled={submitting}
+                                        className="bg-[#2171B5] hover:bg-[#1b5c94] text-white px-8 py-3.5 rounded-xl font-montserrat text-xs font-bold uppercase tracking-wider transition-all shadow-sm disabled:opacity-50 shrink-0 cursor-pointer"
+                                    >
+                                        {submitting ? 'Submitting...' : 'Submit Ticket'}
+                                    </button>
                                 </div>
                             </div>
                         </div>

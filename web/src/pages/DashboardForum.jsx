@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import EmojiPicker from 'emoji-picker-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -90,13 +90,25 @@ const DashboardForum = () => {
     replies: mapReplies(thread.replies)
   }))
 
-  const tags = ['#Mindset', '#Feedback', '#Paid Ads', '#SEO', '#Client Acquisition', '#Operations']
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  const thisWeekCount = (Array.isArray(threads) ? threads : []).filter(
+    (thread) => thread.createdAt && new Date(thread.createdAt).getTime() >= oneWeekAgo
+  ).length
+  const totalRepliesCount = questions.reduce((sum, q) => sum + (q.repliesCount || 0), 0)
+  const tags = Array.from(
+    new Set(
+      questions
+        .flatMap((q) => q.allTags || [])
+        .map((tag) => String(tag).trim())
+        .filter(Boolean)
+    )
+  ).slice(0, 10)
   const stats = [
-    { label: 'TOTAL TOPICS', value: total || '0' },
-    { label: 'ACTIVE USERS', value: '1,254' },
-    { label: 'THIS WEEK', value: '47' }
+    { label: 'TOTAL TOPICS', value: total || questions.length || '0' },
+    { label: 'TOTAL REPLIES', value: String(totalRepliesCount) },
+    { label: 'THIS WEEK', value: String(thisWeekCount) }
   ]
-  const discourseTags = ['#TYPOGRAPHY', '#EDITORIAL', '#GRIDSYSTEMS', '#UXDESIGN', '#ASYMMETRY']
+  const discourseTags = tags
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -423,40 +435,23 @@ const DashboardForum = () => {
   }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-dark relative selection:bg-amber-400/30 overflow-x-clip">
+    <div ref={containerRef} className="min-h-screen bg-dark relative selection:bg-accent/30 overflow-x-clip text-normal">
       <DashboardHeader />
 
-      <main className="pt-16 pb-16 px-4">
-        <div className=" mx-auto">
+      <main className="pt-28 md:pt-36 pb-20 px-4 md:px-12 lg:px-20">
+        <div className="max-w-7xl mx-auto">
 
-          {/* Top Stats Protocol */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 forum-dash-reveal opacity-0">
-            {stats.map((stat, i) => (
-              <div key={stat.label} className="bg-white border border-slate-200 p-8 rounded-2xl flex flex-col gap-2 group hover:border-amber-400 shadow-sm transition-all">
-                <span className="font-montserrat text-[9px] text-slate-500 uppercase tracking-[0.4em] group-hover:text-amber-700 transition-colors">{stat.label}</span>
-                <span className="font-montserrat text-4xl text-slate-900 tracking-tighter">{stat.value}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
 
             {/* Discussion List Area */}
-            <div className="md:col-span-8 lg:col-span-8 flex flex-col gap-2">
-              <div className="flex items-center justify-between mb-8 forum-dash-reveal opacity-0">
-                <h1 className="font-montserrat text-slate-900 uppercase text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">{t('recentDiscourse')}</h1>
-                <div className="hidden md:flex items-center gap-4">
-                  <span className="font-montserrat text-[9px] text-slate-400 tracking-widest uppercase">{t('filterByIntelligence')}</span>
-                  <div className="h-[1px] w-12 bg-slate-200" />
-                </div>
-              </div>
+            <div className="lg:col-span-8 flex flex-col gap-2">
               {questions.length === 0 && !loading && (
-                <div className="flex flex-col items-center justify-center py-20 text-center opacity-60 forum-dash-reveal">
-                  <div className="w-16 h-16 rounded-full border border-slate-300 flex items-center justify-center mb-6">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-400"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <div className="flex flex-col items-center justify-center py-20 text-center border border-border bg-card rounded-none forum-dash-reveal">
+                  <div className="w-16 h-16 rounded-full border border-border flex items-center justify-center mb-6">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-description"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                   </div>
-                  <h3 className="font-montserrat text-3xl text-slate-900 mb-2">No Discussions Yet</h3>
-                  <p className="font-montserrat text-xs text-slate-500 uppercase tracking-widest">Be the first to start a new topic.</p>
+                  <h3 className="font-montserrat text-3xl text-normal mb-2">No Discussions Yet</h3>
+                  <p className="font-montserrat text-[9px] text-description uppercase tracking-widest">Be the first to start a new topic.</p>
                 </div>
               )}
               {questions.map((q) => <QuestionCard key={q.id} question={q} />)}
@@ -467,40 +462,70 @@ const DashboardForum = () => {
               </div>
             </div>
 
-            {/* Action Sidebar - Desktop Only (md+) */}
-            <div className="hidden md:block md:col-span-4 lg:col-span-4 space-y-12 h-fit md:sticky md:top-36">
-              {/* Create Topic CTA */}
-              <div className="sidebar-dash-reveal opacity-0">
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="w-full bg-accent text-slate-950 p-8 font-montserrat text-[11px] font-black uppercase tracking-[0.4em] hover:scale-[1.05] active:scale-95 transition-all shadow-accent-soft flex flex-col items-center gap-4 group rounded-2xl"
-                >
-                  <div className="w-12 h-12 rounded-full bg-[#4a89ff] flex items-center justify-center text-white shadow-lg group-hover:rotate-90 transition-transform duration-500">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14" /></svg>
-                  </div>
-                  {t('startNewTopic')}
-                  <span className="text-[8px] font-normal tracking-[0.2em] opacity-60 normal-case">{t('contributeCollective')}</span>
-                </button>
-              </div>
-
-              {/* Tags Protocol */}
-              <div className="sidebar-dash-reveal opacity-0 space-y-6">
-                <h4 className="font-montserrat text-[14px] font-black text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/20">{t('popularTags')}</h4>
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {tags.map((tag) => (
-                    <button key={tag} className="px-4 py-2 border border-white/50 font-montserrat text-[8px] text-normal hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-sm">
-                      {tag}
-                    </button>
-                  ))}
+            {/* Action Sidebar - Desktop Only (lg+) */}
+            <div className="hidden lg:flex lg:col-span-4 h-full flex-col">
+              <div className="sticky top-36 h-fit">
+                {/* Create Topic CTA */}
+                <div className="sidebar-dash-reveal opacity-0 mb-12">
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="w-full bg-accent text-white p-8 md:p-10 font-montserrat text-[11px] font-black uppercase tracking-[0.4em] hover:scale-[1.02] active:scale-95 transition-all shadow-accent-soft flex flex-col items-center justify-center text-center gap-4 group rounded-none border border-accent cursor-pointer"
+                  >
+                    <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-all duration-300">
+                      <svg
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#2171B5"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ stroke: '#2171B5', color: '#2171B5' }}
+                      >
+                        <line x1="12" y1="5" x2="12" y2="19" style={{ stroke: '#2171B5' }} />
+                        <line x1="5" y1="12" x2="19" y2="12" style={{ stroke: '#2171B5' }} />
+                      </svg>
+                    </div>
+                    <span className="text-white font-black tracking-[0.35em] text-[12px]">{t('startNewTopic')}</span>
+                    <span className="text-[9px] font-normal tracking-[0.15em] text-white/90 normal-case text-center">{t('contributeCollective')}</span>
+                  </button>
                 </div>
-              </div>
 
-              {/* Discourse Protocol */}
-              <div className="sidebar-dash-reveal opacity-0 space-y-6">
-                <h4 className="font-montserrat text-[14px] font-black text-normal tracking-[0.3em] uppercase opacity-40">{t('intelligenceNetwork')}</h4>
-                <p className="font-montserrat text-[9px] text-description/80 leading-relaxed uppercase tracking-wider">
-                  Connected intelligence from 1,254 active carrier units. Share your perspective, upload attachments, and calibrate with the community.
-                </p>
+                {/* Popular Tags */}
+                {tags.length > 0 && (
+                  <div className="sidebar-dash-reveal opacity-0 flex flex-col mb-12 gap-8">
+                    <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30 mb-2">{t('popularTags')}</h4>
+                    <div className="flex flex-wrap gap-3">
+                      {tags.map((tag) => (
+                        <button key={tag} className="px-5 py-3 border border-border bg-card font-montserrat text-[9px] text-description hover:text-accent hover:border-accent transition-all uppercase tracking-widest rounded-none">
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Forum Stats */}
+                <div className="sidebar-dash-reveal opacity-0 flex flex-col mb-12 gap-2">
+                  <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30 mb-6">{t('forumStats')}</h4>
+                  <div className="flex flex-col border-t border-border">
+                    {stats.map((stat) => (
+                      <div key={stat.label} className="flex items-center justify-between py-5 border-b border-border group hover:bg-dark transition-colors px-2">
+                        <span className="font-montserrat text-[14px] text-description group-hover:text-normal transition-colors uppercase tracking-widest">{stat.label}</span>
+                        <span className="font-montserrat text-lg font-bold text-normal">{stat.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Community Note */}
+                <div className="sidebar-dash-reveal opacity-0 space-y-4">
+                  <h4 className="font-montserrat text-[14px] font-bold text-accent tracking-[0.3em] uppercase underline underline-offset-8 decoration-accent/30">Community</h4>
+                  <p className="font-montserrat text-xs text-description leading-relaxed">
+                    Join the Happy Life community discussion. Share your thoughts, ask questions, and connect with fellow learners.
+                  </p>
+                </div>
               </div>
             </div>
 

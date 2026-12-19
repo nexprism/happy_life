@@ -6,8 +6,10 @@ import sanitizeDisplay from '../utils/textSanitize';
 import DOMPurify from 'dompurify';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 
-const DashboardReading = () => {
-    const { courseId, id } = useParams();
+const DashboardReading = ({ embedded = false, courseIdProp, lessonIdProp }) => {
+    const params = useParams();
+    const courseId = courseIdProp || params.courseId;
+    const id = lessonIdProp || params.id;
     const dispatch = useDispatch();
     const { currentCourse, detailLoading } = useSelector((state) => state.courses);
 
@@ -36,7 +38,7 @@ const DashboardReading = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-dark flex flex-col items-center justify-center space-y-4">
+            <div className={`${embedded ? 'py-20' : 'min-h-screen bg-dark'} flex flex-col items-center justify-center space-y-4`}>
                 <div className="w-12 h-12 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
             </div>
         );
@@ -44,31 +46,35 @@ const DashboardReading = () => {
 
     if (!reading) {
         return (
-            <div className="min-h-screen bg-dark text-white flex items-center justify-center p-8">
+            <div className={`${embedded ? 'py-12' : 'min-h-screen bg-dark'} text-slate-900 flex items-center justify-center p-8`}>
                 <div className="max-w-2xl text-center space-y-6">
                     <div className="w-20 h-20 bg-accent/10 border border-accent/20 rounded-full flex items-center justify-center mx-auto text-accent">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
                     </div>
-                    <h2 className="font-montserrat text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">Transcript Not Found</h2>
-                    <p className="text-description/60 font-montserrat uppercase tracking-widest text-[10px]">Data Stream Interrupted or Invalid Record ID</p>
-                    <Link to="/dashboard/my-courses" className="inline-block px-12 py-4 bg-accent text-dark font-montserrat font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all">Return to Command</Link>
+                    <h2 className="font-montserrat text-2xl md:text-3xl font-extrabold tracking-tight leading-[1.15] transition-colors">Transcript Not Found</h2>
+                    <p className="text-slate-500 font-montserrat uppercase tracking-widest text-[10px]">No reading content recorded for this lesson yet</p>
+                    {!embedded && (
+                        <Link to="/dashboard/my-courses" className="inline-block px-12 py-4 bg-accent text-white font-montserrat font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all">Return to Command</Link>
+                    )}
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-dark text-white selection:bg-accent/40 relative">
-            <DashboardHeader />
+        <div className={`${embedded ? '' : 'min-h-screen bg-dark text-white'} selection:bg-accent/40 relative`}>
+            {!embedded && <DashboardHeader />}
             
-            <main className="pt-20 pb-4 px-6">
-                <div className="space-y-16">
+            <main className={embedded ? 'p-6 md:p-8' : 'pt-20 pb-4 px-6'}>
+                <div className={embedded ? 'space-y-8' : 'space-y-16'}>
                     {/* Header Section */}
-                    <div className="space-y-8">
-                        <Link to={`/dashboard/course/${courseId}`} className="font-montserrat text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
-                            Return to Session
-                        </Link>
+                    <div className="space-y-4">
+                        {!embedded && (
+                            <Link to={`/dashboard/course/${courseId}`} className="font-montserrat text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
+                                Return to Session
+                            </Link>
+                        )}
                         
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">

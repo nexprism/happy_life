@@ -1,7 +1,30 @@
-﻿import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { useSelector } from 'react-redux'
+
+const getUserInitials = (user) => {
+  const rawName = (user?.fullName || user?.name || user?.email || '').trim()
+  if (!rawName) return 'U'
+  const parts = rawName.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  }
+  return rawName.slice(0, 2).toUpperCase()
+}
+
+const getProfileImageUrl = (pic) => {
+  if (!pic || pic === 'default-profile.png') return null
+  if (pic.startsWith('http')) return pic
+  const rawBase = import.meta.env.VITE_BASE_URL || import.meta.env.VITE_API_BASE || 'https://happy-life-sx03.onrender.com'
+  const baseUrl = rawBase.replace(/\/api(\/v1)?\/?$/, '').replace(/\/$/, '')
+  return `${baseUrl}/uploads/profiles/${pic}`
+}
 
 const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
+  const user = useSelector((state) => state.auth?.user)
+  const [imgError, setImgError] = useState(false)
+  const profileImgUrl = !imgError ? getProfileImageUrl(user?.profilePicture) : null
+  const initials = getUserInitials(user)
   const modalRef = useRef(null)
   const overlayRef = useRef(null)
   const contentRef = useRef(null)
@@ -89,9 +112,18 @@ const CreateTopicModal = ({ isOpen, onClose, onSubmit }) => {
         {/* Header Terminal */}
         <div className="flex-shrink-0 flex items-center justify-between p-5 border-b border-border bg-card">
            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-none bg-accent text-white flex items-center justify-center font-montserrat text-sm font-bold">
-                 AS
-              </div>
+              {profileImgUrl ? (
+                <img
+                  src={profileImgUrl}
+                  alt={user?.fullName || user?.name || 'User'}
+                  onError={() => setImgError(true)}
+                  className="w-10 h-10 rounded-none object-cover border border-border"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-none bg-accent text-white flex items-center justify-center font-montserrat text-sm font-bold">
+                  {initials}
+                </div>
+              )}
               <span className="font-montserrat text-xl text-normal font-bold">Create Discourse Topic</span>
            </div>
             <button 

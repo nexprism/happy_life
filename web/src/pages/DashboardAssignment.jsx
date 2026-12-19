@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchCourseDetail } from '../redux/slices/courseSlice';
@@ -120,82 +120,91 @@ const DashboardAssignment = () => {
 
     if (detailLoading) {
         return (
-            <div className="min-h-screen bg-dark flex flex-col items-center justify-center space-y-4">
-                <div className="w-12 h-12 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center space-y-4">
+                <div className="w-10 h-10 border-3 border-slate-200 border-t-[#2171B5] rounded-full animate-spin" />
+                <p className="font-montserrat text-xs font-semibold text-slate-500">Loading assignment...</p>
             </div>
         );
     }
 
     if (!assignment) {
         return (
-            <div className="min-h-screen bg-dark text-white flex items-center justify-center p-8">
-                <div className="max-w-2xl text-center space-y-6">
-                    <div className="w-20 h-20 bg-red-500/10 border border-red-500/20 rounded-full flex items-center justify-center mx-auto text-red-500">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
+                <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-5 shadow-sm">
+                    <div className="w-14 h-14 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto text-red-500">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     </div>
-                    <h2 className="font-montserrat text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">Assignment Briefing Not Found</h2>
-                    <p className="text-description/60 font-montserrat uppercase tracking-widest text-[10px]">Security Clearance Failure or Invalid Mission ID</p>
-                    <Link to="/dashboard/my-courses" className="inline-block px-12 py-4 bg-accent text-dark font-montserrat font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all">Return to Command</Link>
+                    <div className="space-y-2">
+                        <h2 className="font-montserrat text-xl font-bold text-slate-900">Assignment Not Found</h2>
+                        <p className="font-montserrat text-xs text-slate-500">We couldn't find assignment details for this lesson.</p>
+                    </div>
+                    <Link to={`/dashboard/course/${courseId}`} className="inline-block px-6 py-2.5 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat font-bold text-xs uppercase tracking-wider rounded-xl transition-all">Back to Course</Link>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-dark text-white selection:bg-accent/40 relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-[#2171B5]/20 relative">
             <DashboardHeader />
             
-            <main className="pt-20 pb-4 px-6">
-                <div className="space-y-8">
-                    {/* Header Protocol */}
-                    <div className="space-y-6">
-                        <Link to={`/dashboard/course/${courseId}`} className="font-montserrat text-[8px] text-accent/40 uppercase tracking-[0.4em] hover:text-accent transition-colors flex items-center gap-2">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m15 18-6-6 6-6"/></svg>
-                            Return to Session
+            <main className="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+                <div className="space-y-6">
+                    {/* Header */}
+                    <div className="space-y-3">
+                        <Link to={`/dashboard/course/${courseId}`} className="inline-flex items-center gap-1.5 font-montserrat text-xs font-semibold text-[#2171B5] hover:text-[#1b5c94] transition-colors">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                            Back to Course
                         </Link>
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                            <div className="space-y-4">
-                                <p className="font-montserrat text-[10px] text-orange-400 uppercase tracking-[0.4em] font-black">Mission Objective: Assignment</p>
-                                <h1 className="font-montserrat text-normal uppercase text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">
-                                    {sanitizeDisplay(assignment.title || lessonTitle)}
-                                </h1>
-                            </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 font-montserrat text-[11px] font-bold text-orange-700 uppercase tracking-wider">
+                                Assignment
+                            </span>
+                            {assignment.subject && (
+                                <span className="px-3 py-1 rounded-full bg-[#f0f7fd] border border-[#2171B5]/20 font-montserrat text-[11px] font-semibold text-[#2171B5]">
+                                    {assignment.subject}
+                                </span>
+                            )}
                         </div>
+                        <h1 className="font-montserrat text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-snug">
+                            {sanitizeDisplay(assignment.title || lessonTitle)}
+                        </h1>
                     </div>
 
                     {/* Navigation Tabs */}
-                    <div className="flex border-b border-white/5">
+                    <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
                         {[
                             { id: 'instructions', label: 'Instructions' },
-                            { id: 'submission', label: 'Submission' },
-                            { id: 'my_submissions', label: 'My submissions' }
+                            { id: 'submission', label: 'Submit Work' },
+                            { id: 'my_submissions', label: 'My Submissions' }
                         ].map((tab) => (
                             <button
                                 key={tab.id}
+                                type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`px-8 py-4 font-montserrat text-[10px] uppercase tracking-widest transition-all relative
-                                    ${activeTab === tab.id ? 'text-accent font-black bg-white/[0.03]' : 'text-normal/40 hover:text-normal/60'}`}
+                                className={`px-5 py-2.5 rounded-xl font-montserrat text-xs font-bold transition-all cursor-pointer ${
+                                    activeTab === tab.id
+                                        ? 'bg-[#2171B5] text-white shadow-sm'
+                                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                                }`}
                             >
                                 {tab.label}
-                                {activeTab === tab.id && (
-                                    <div className="absolute bottom-0 left-0 w-full h-[1px] bg-accent" />
-                                )}
                             </button>
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Left Column: Contextual Content */}
-                        <div className="lg:col-span-8">
+                        <div className="lg:col-span-8 space-y-6">
                             {activeTab === 'instructions' && (
-                                <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <div className="space-y-8">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                            <h3 className="font-montserrat text-[12px] text-accent uppercase tracking-widest font-black">Assignment Instructions</h3>
-                                        </div>
-                                        <div className="p-8 bg-white/[0.02] border border-white/5 font-montserrat text-md md:text-md text-normal/70 leading-relaxed space-y-6 break-all">
-                                            {assignment.description.split('\n').map((para, i) => (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+                                        <h3 className="font-montserrat text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-[#2171B5]" />
+                                            Assignment Instructions
+                                        </h3>
+                                        <div className="font-montserrat text-sm text-slate-700 leading-relaxed space-y-3 break-words">
+                                            {(assignment.description || 'No instructions provided.').split('\n').map((para, i) => (
                                                 <p key={i}>{para}</p>
                                             ))}
                                         </div>
@@ -203,21 +212,21 @@ const DashboardAssignment = () => {
 
                                     {/* Embedded Resources */}
                                     {(assignment.documentFile || assignment.attachmentFile) && (
-                                        <div className="space-y-8">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(139, 92, 246,0.5)]" />
-                                                <h3 className="font-montserrat text-[12px] text-accent uppercase tracking-widest font-black">Resources & Materials</h3>
-                                            </div>
-                                            <div className="space-y-4">
+                                        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+                                            <h3 className="font-montserrat text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                                <span className="w-2 h-2 rounded-full bg-[#2171B5]" />
+                                                Resources & Materials
+                                            </h3>
+                                            <div className="space-y-3">
                                                 {assignment.documentFile && (
-                                                    <div className="p-6 bg-white/[0.02] border border-white/5 flex items-center justify-between group hover:bg-white/[0.04] transition-all">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4 hover:border-[#2171B5]/40 transition-all">
+                                                        <div className="flex items-center gap-3 min-w-0">
+                                                            <div className="w-10 h-10 rounded-lg bg-[#f0f7fd] border border-[#2171B5]/20 flex items-center justify-center text-[#2171B5] shrink-0">
+                                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                                             </div>
-                                                            <div>
-                                                                <p className="font-montserrat text-[12px] text-normal uppercase tracking-widest font-black">Assignment Document</p>
-                                                                <p className="font-montserrat text-[9px] text-normal/40 uppercase tracking-widest">PDF attachment</p>
+                                                            <div className="min-w-0">
+                                                                <p className="font-montserrat text-xs sm:text-sm font-bold text-slate-900 truncate">Assignment Document</p>
+                                                                <p className="font-montserrat text-[11px] text-slate-500">PDF attachment</p>
                                                             </div>
                                                         </div>
                                                         <a 
@@ -231,21 +240,21 @@ const DashboardAssignment = () => {
                                                             })()} 
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
-                                                            className="px-6 py-3 bg-accent text-dark font-montserrat text-[10px] uppercase tracking-widest font-black hover:scale-105 transition-all"
+                                                            className="px-4 py-2 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat text-xs font-bold rounded-lg shrink-0 transition-colors"
                                                         >
                                                             View PDF
                                                         </a>
                                                     </div>
                                                 )}
                                                 {assignment.attachmentFile && (
-                                                    <div className="p-6 bg-white/[0.02] border border-white/5 flex items-center justify-between group hover:bg-white/[0.04] transition-all">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4 hover:border-[#2171B5]/40 transition-all">
+                                                        <div className="flex items-center gap-3 min-w-0">
+                                                            <div className="w-10 h-10 rounded-lg bg-[#f0f7fd] border border-[#2171B5]/20 flex items-center justify-center text-[#2171B5] shrink-0">
+                                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                                             </div>
-                                                            <div>
-                                                                <p className="font-montserrat text-[12px] text-normal uppercase tracking-widest font-black">Reference Document</p>
-                                                                <p className="font-montserrat text-[9px] text-normal/40 uppercase tracking-widest">Additional reference material</p>
+                                                            <div className="min-w-0">
+                                                                <p className="font-montserrat text-xs sm:text-sm font-bold text-slate-900 truncate">Reference Document</p>
+                                                                <p className="font-montserrat text-[11px] text-slate-500">Additional reference material</p>
                                                             </div>
                                                         </div>
                                                         <a 
@@ -259,7 +268,7 @@ const DashboardAssignment = () => {
                                                             })()} 
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
-                                                            className="px-6 py-3 bg-accent text-dark font-montserrat text-[10px] uppercase tracking-widest font-black hover:scale-105 transition-all"
+                                                            className="px-4 py-2 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat text-xs font-bold rounded-lg shrink-0 transition-colors"
                                                         >
                                                             View
                                                         </a>
@@ -272,127 +281,123 @@ const DashboardAssignment = () => {
                             )}
 
                             {activeTab === 'submission' && (
-                                <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <div className="space-y-8">
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="font-montserrat text-[16px] text-normal uppercase tracking-widest font-black">Submit Your Work</h3>
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+                                    <h3 className="font-montserrat text-base font-bold text-slate-900">Submit Your Work</h3>
+
+                                    <div className="space-y-5">
+                                        <div className="space-y-2">
+                                            <label className="font-montserrat text-xs font-bold text-slate-700">Written Response</label>
+                                            <textarea 
+                                                value={writtenResponse}
+                                                onChange={(e) => setWrittenResponse(e.target.value)}
+                                                placeholder="Write your answer or notes here..."
+                                                className="w-full h-48 bg-slate-50 border border-slate-200 rounded-xl p-4 font-montserrat text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2171B5] focus:bg-white transition-all outline-none resize-y"
+                                            />
                                         </div>
 
-                                        <div className="space-y-6">
-                                            <div className="space-y-3">
-                                                <label className="font-montserrat text-[11px] text-normal uppercase tracking-widest font-black">Written Response</label>
-                                                <textarea 
-                                                    value={writtenResponse}
-                                                    onChange={(e) => setWrittenResponse(e.target.value)}
-                                                    placeholder="Type your response here..."
-                                                    className="w-full h-64 bg-white/[0.02] border border-white/5 p-6 font-montserrat text-lg text-normal/80 focus:border-accent/40 focus:bg-white/[0.04] transition-all outline-none resize-none"
+                                        <div className="space-y-2">
+                                            <label className="font-montserrat text-xs font-bold text-slate-700">File Attachments</label>
+                                            <div 
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="w-full py-10 px-4 border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-[#f0f7fd] hover:border-[#2171B5] transition-all cursor-pointer group text-center rounded-xl"
+                                            >
+                                                <input 
+                                                    type="file" 
+                                                    multiple 
+                                                    ref={fileInputRef} 
+                                                    onChange={handleFileChange}
+                                                    className="hidden" 
                                                 />
-                                            </div>
-
-                                            <div className="space-y-3">
-                                                <label className="font-montserrat text-[11px] text-normal uppercase tracking-widest font-black">File Attachments</label>
-                                                <div 
-                                                    onClick={() => fileInputRef.current?.click()}
-                                                    className="w-full py-16 border-2 border-dashed border-white/5 bg-white/[0.01] hover:bg-white/[0.03] hover:border-accent/20 transition-all cursor-pointer group text-center rounded-lg"
-                                                >
-                                                    <input 
-                                                        type="file" 
-                                                        multiple 
-                                                        ref={fileInputRef} 
-                                                        onChange={handleFileChange}
-                                                        className="hidden" 
-                                                    />
-                                                    <div className="space-y-4">
-                                                        <div className="w-12 h-12 flex items-center justify-center mx-auto text-normal group-hover:text-accent group-hover:scale-110 transition-all">
-                                                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                                        </div>
-                                                        <div className="space-y-2">
-                                                            <p className="font-montserrat text-[14px] text-normal uppercase tracking-widest">Drag and drop files here, or</p>
-                                                            <button className="px-6 py-2 bg-accent text-dark font-montserrat text-[11px] uppercase tracking-widest font-black">Browse Files</button>
-                                                            <p className="font-montserrat text-[9px] text-normal/40 uppercase tracking-widest mt-2">Supported formats: PDF, DOC, DOCX, JPG, PNG, ZIP (Max 10MB each)</p>
-                                                        </div>
+                                                <div className="space-y-3">
+                                                    <div className="w-12 h-12 rounded-full bg-[#f0f7fd] border border-[#2171B5]/20 flex items-center justify-center mx-auto text-[#2171B5] group-hover:scale-105 transition-transform">
+                                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="font-montserrat text-sm font-semibold text-slate-700">Click to upload files or drag and drop</p>
+                                                        <p className="font-montserrat text-[11px] text-slate-500">PDF, DOC, DOCX, JPG, PNG, ZIP (Max 10MB each)</p>
                                                     </div>
                                                 </div>
+                                            </div>
 
-                                                {selectedFiles.length > 0 && (
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                                                        {selectedFiles.map((file, i) => (
-                                                            <div key={i} className="flex items-center justify-between p-4 bg-white/5 border border-white/10">
-                                                                <div className="flex items-center gap-3 overflow-hidden">
-                                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent/60"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                                                    <span className="font-montserrat text-[9px] uppercase tracking-widest truncate">{file.name}</span>
-                                                                </div>
-                                                                <button onClick={(e) => { e.stopPropagation(); removeFile(i); }} className="text-red-500/40 hover:text-red-500">
-                                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                                                </button>
+                                            {selectedFiles.length > 0 && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                                    {selectedFiles.map((file, i) => (
+                                                        <div key={i} className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                                            <div className="flex items-center gap-2.5 overflow-hidden">
+                                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#2171B5] shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                                                <span className="font-montserrat text-xs font-medium text-slate-700 truncate">{file.name}</span>
                                                             </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
+                                                            <button type="button" onClick={(e) => { e.stopPropagation(); removeFile(i); }} className="text-slate-400 hover:text-red-600 p-1 cursor-pointer">
+                                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
 
-                                            <div className="flex justify-center pt-4">
-                                                <button 
-                                                    onClick={handleSubmit}
-                                                    disabled={isSubmitting}
-                                                    className="px-16 py-4 bg-accent/80 text-dark font-montserrat font-black uppercase tracking-[0.1em] text-[14px] hover:bg-accent transition-all flex items-center gap-3 disabled:opacity-50"
-                                                >
-                                                    {isSubmitting ? (
-                                                        <>
-                                                            <div className="w-4 h-4 border-2 border-dark/20 border-t-dark rounded-full animate-spin" />
-                                                            Transmitting...
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                                                            Submit Assignment
-                                                        </>
-                                                    )}
-                                                </button>
-                                            </div>
+                                        <div className="flex justify-end pt-2">
+                                            <button 
+                                                type="button"
+                                                onClick={handleSubmit}
+                                                disabled={isSubmitting}
+                                                className="px-8 py-3 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-2.5 shadow-sm disabled:opacity-50 cursor-pointer"
+                                            >
+                                                {isSubmitting ? (
+                                                    <>
+                                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                        Submitting...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                                        Submit Assignment
+                                                    </>
+                                                )}
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             )}
 
                             {activeTab === 'my_submissions' && (
-                                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                    <h3 className="font-montserrat text-[16px] text-normal uppercase tracking-widest font-black">My Submissions for This Course</h3>
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+                                    <h3 className="font-montserrat text-base font-bold text-slate-900">My Submissions</h3>
 
                                     {submissionsLoading ? (
-                                        <div className="py-20 text-center">
-                                            <p className="font-montserrat text-[14px] text-normal uppercase tracking-widest">Loading submissions...</p>
+                                        <div className="py-12 text-center">
+                                            <p className="font-montserrat text-xs font-semibold text-slate-500">Loading submissions...</p>
                                         </div>
                                     ) : submissions.length === 0 ? (
-                                        <div className="py-20 text-center">
-                                            <p className="font-montserrat text-normal/40 text-xl">No submissions yet.</p>
+                                        <div className="py-12 text-center bg-slate-50 border border-slate-200 rounded-xl">
+                                            <p className="font-montserrat text-sm font-medium text-slate-500">No submissions yet.</p>
                                         </div>
                                     ) : (
                                         <div className="space-y-4">
                                             {submissions.map((sub, i) => (
-                                                <div key={i} className="p-8 bg-white/[0.02] border border-white/5 space-y-6">
-                                                    <div className="flex justify-between items-start">
-                                                        <div className="space-y-1">
-                                                            <p className="font-montserrat text-[10px] text-normal/40 uppercase tracking-widest">Submitted On</p>
-                                                            <p className="font-montserrat text-[12px] text-normal uppercase tracking-widest font-black">
+                                                <div key={i} className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+                                                    <div className="flex flex-wrap justify-between items-center gap-3">
+                                                        <div>
+                                                            <p className="font-montserrat text-[11px] text-slate-500">Submitted On</p>
+                                                            <p className="font-montserrat text-xs font-bold text-slate-900">
                                                                 {new Date(sub.createdAt).toLocaleDateString()} at {new Date(sub.createdAt).toLocaleTimeString()}
                                                             </p>
                                                         </div>
-                                                        <div className="text-right space-y-1">
-                                                            <p className="font-montserrat text-[10px] text-normal/40 uppercase tracking-widest">Status</p>
-                                                            <div className="flex items-center gap-2 justify-end">
-                                                                <div className={`w-1.5 h-1.5 rounded-full ${sub.status === 'approved' ? 'bg-green-400' : sub.status === 'rejected' ? 'bg-red-400' : sub.status === 'submitted' ? 'bg-blue-400' : 'bg-orange-400 animate-pulse'}`} />
-                                                                <p className="font-montserrat text-[12px] text-normal uppercase tracking-widest font-black">
-                                                                    {sub.status || 'Pending Review'}
-                                                                </p>
-                                                            </div>
-                                                        </div>
+                                                        <span className={`px-3 py-1 rounded-full font-montserrat text-[11px] font-bold uppercase tracking-wider border ${
+                                                            sub.status === 'approved'
+                                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                                : sub.status === 'rejected'
+                                                                    ? 'bg-red-50 text-red-700 border-red-200'
+                                                                    : 'bg-blue-50 text-[#2171B5] border-blue-200'
+                                                        }`}>
+                                                            {sub.status || 'Pending Review'}
+                                                        </span>
                                                     </div>
 
                                                     {sub.feedback && (
-                                                        <div className="pt-6 border-t border-white/5 space-y-3">
-                                                            <p className="font-montserrat text-[10px] text-accent uppercase tracking-widest font-black">Feedback</p>
-                                                            <p className="font-montserrat text-md text-normal/80">{sub.feedback}</p>
+                                                        <div className="pt-3 border-t border-slate-200 space-y-1">
+                                                            <p className="font-montserrat text-[11px] font-bold text-[#2171B5] uppercase tracking-wider">Instructor Feedback</p>
+                                                            <p className="font-montserrat text-sm text-slate-700">{sub.feedback}</p>
                                                         </div>
                                                     )}
                                                 </div>
@@ -403,31 +408,32 @@ const DashboardAssignment = () => {
                             )}
                         </div>
 
-                        {/* Right Column: Mission Parameters */}
-                        <div className="lg:col-span-4 lg:sticky lg:top-20 h-fit space-y-8">
-                            <div className="bg-white/[0.02] border border-white/5 p-8 space-y-8">
-                                <h3 className="font-montserrat text-[12px] text-white uppercase tracking-widest font-black">Mission Parameters</h3>
+                        {/* Right Column: Assignment Details */}
+                        <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
+                            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
+                                <h3 className="font-montserrat text-sm font-bold text-slate-900 uppercase tracking-wider">Assignment Details</h3>
                                 
-                                <div className="space-y-6">
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-montserrat text-[9px] text-normal uppercase tracking-widest">Time Limit</span>
-                                        <span className="font-montserrat text-[11px] text-normal uppercase tracking-widest font-black">{assignment.duration} Minutes</span>
+                                <div className="divide-y divide-slate-100">
+                                    <div className="flex justify-between items-center py-3">
+                                        <span className="font-montserrat text-xs text-slate-500">Time Limit</span>
+                                        <span className="font-montserrat text-xs font-bold text-slate-900">{assignment.duration ? `${assignment.duration} Minutes` : 'No limit'}</span>
                                     </div>
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-montserrat text-[9px] text-normal uppercase tracking-widest">Score Potential</span>
-                                        <span className="font-montserrat text-[11px] text-normal uppercase tracking-widest font-black">{assignment.score} / {assignment.maxScore} PTS</span>
+                                    <div className="flex justify-between items-center py-3">
+                                        <span className="font-montserrat text-xs text-slate-500">Passing / Max Score</span>
+                                        <span className="font-montserrat text-xs font-bold text-slate-900">{assignment.score || 0} / {assignment.maxScore || 0} pts</span>
                                     </div>
-                                    <div className="flex justify-between items-center py-4 border-b border-white/5">
-                                        <span className="font-montserrat text-[9px] text-normal uppercase tracking-widest">Language</span>
-                                        <span className="font-montserrat text-[11px] text-normal uppercase tracking-widest font-black">{assignment.language}</span>
+                                    <div className="flex justify-between items-center py-3">
+                                        <span className="font-montserrat text-xs text-slate-500">Language</span>
+                                        <span className="font-montserrat text-xs font-bold text-slate-900">{assignment.language || 'English'}</span>
                                     </div>
                                 </div>
 
                                 <button 
+                                    type="button"
                                     onClick={() => setActiveTab('submission')}
-                                    className="w-full py-5 bg-accent text-dark font-montserrat font-black uppercase tracking-[0.2em] text-[11px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_30px_rgba(139, 92, 246,0.15)]"
+                                    className="w-full py-3 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm cursor-pointer"
                                 >
-                                    Initiate Submission
+                                    Start Submission
                                 </button>
                             </div>
                         </div>
@@ -435,49 +441,39 @@ const DashboardAssignment = () => {
                 </div>
             </main>
 
-            {/* Success Modal Protocol */}
+            {/* Success Modal */}
             {showSuccessModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-dark/90 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="max-w-md w-full bg-[#1a1a1a] border border-white/5 p-8 rounded-2xl shadow-2xl space-y-8 relative overflow-hidden group">
-                        {/* Tactical Glow Effect */}
-                        <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent/10 rounded-full blur-[80px] group-hover:bg-accent/20 transition-all duration-700" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="max-w-md w-full bg-white border border-slate-200 p-8 rounded-2xl shadow-2xl space-y-6 text-center">
+                        <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
                         
-                        <div className="space-y-6 text-center relative z-10">
-                            <div className="w-20 h-20 bg-accent/10 border border-accent/20 rounded-full flex items-center justify-center mx-auto text-accent">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-bounce"><polyline points="20 6 9 17 4 12"/></svg>
-                            </div>
-                            
-                            <div className="space-y-2">
-                                <h2 className="font-montserrat text-normal text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] transition-colors">Mission Success</h2>
-                                <p className="font-montserrat text-[10px] text-normal/40 uppercase tracking-[0.3em]">Objective Secured & Transmitted</p>
-                            </div>
-
-                            <p className="font-montserrat text-[12px] text-normal/70 leading-relaxed uppercase tracking-wider">
-                                Your assignment has been submitted successfully. You will receive feedback within 2-3 working days.
+                        <div className="space-y-2">
+                            <h2 className="font-montserrat text-2xl font-bold text-slate-900">Assignment Submitted!</h2>
+                            <p className="font-montserrat text-xs text-slate-600 leading-relaxed">
+                                Your assignment has been submitted successfully. You will receive feedback within 2–3 working days.
                             </p>
-
-                            <div className="pt-4 flex flex-col gap-3">
-                                <button 
-                                    onClick={() => {
-                                        setShowSuccessModal(false);
-                                        setActiveTab('my_submissions');
-                                    }}
-                                    className="w-full py-4 bg-accent text-dark font-montserrat font-black uppercase tracking-widest text-[11px] hover:scale-105 transition-all"
-                                >
-                                    Continue to Progress
-                                </button>
-                                <button 
-                                    onClick={() => setShowSuccessModal(false)}
-                                    className="w-full py-4 bg-white/[0.02] border border-white/5 text-normal font-montserrat font-black uppercase tracking-widest text-[11px] hover:bg-white/[0.05] transition-all"
-                                >
-                                    Back to Assignment
-                                </button>
-                            </div>
                         </div>
 
-                        {/* Tactical Metadata Overlay */}
-                        <div className="absolute bottom-4 left-0 w-full flex justify-center opacity-10">
-                            <p className="font-montserrat text-[8px] uppercase tracking-[1em]">SYSTEM.SECURE.TRANSMISSION.OK</p>
+                        <div className="flex flex-col gap-2.5 pt-2">
+                            <button 
+                                type="button"
+                                onClick={() => {
+                                    setShowSuccessModal(false);
+                                    setActiveTab('my_submissions');
+                                }}
+                                className="w-full py-3 bg-[#2171B5] hover:bg-[#1b5c94] text-white font-montserrat font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+                            >
+                                View My Submissions
+                            </button>
+                            <button 
+                                type="button"
+                                onClick={() => setShowSuccessModal(false)}
+                                className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-montserrat font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+                            >
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>
