@@ -22,7 +22,6 @@ export const createAssignment = createAsyncThunk(
           "Content-Type": "multipart/form-data",
         },
       });
-      window.location.reload();
 
       return response.data;
     } catch (err: any) {
@@ -67,7 +66,6 @@ export const updateAssignment = createAsyncThunk(
           "Content-Type": "multipart/form-data",
         },
       });
-      window.location.reload();
 
       return response.data;
     } catch (err: any) {

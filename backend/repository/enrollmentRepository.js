@@ -522,7 +522,7 @@ class EnrollmentRepository {
       if (filters.courseBundle) query.courseBundle = filters.courseBundle;
 
       return await CourseEnrollment.find(query)
-        .populate({ path: 'userId', select: 'name email', options: { strictPopulate: false } })
+        .populate({ path: 'userId', select: 'fullName name email', options: { strictPopulate: false } })
         .populate({ path: 'courseId', select: 'title slug', options: { strictPopulate: false } })
         .populate({ path: 'courseBundle', select: 'title slug', options: { strictPopulate: false } })
         .populate({ path: 'orderId', select: 'orderNo subTotal discount gstRate grandTotal invoice_url', options: { strictPopulate: false } });
@@ -534,7 +534,7 @@ class EnrollmentRepository {
   async findById(id) {
     try {
       const enrollment = await CourseEnrollment.findById(id)
-        .populate({ path: 'userId', select: 'name email', options: { strictPopulate: false } })
+        .populate({ path: 'userId', select: 'fullName name email', options: { strictPopulate: false } })
         .populate({ path: 'courseId', select: 'title slug', options: { strictPopulate: false } })
         .populate({ path: 'courseBundle', select: 'title slug', options: { strictPopulate: false } })
         .populate({ path: 'orderId', select: 'orderNo subTotal discount gstRate grandTotal invoice_url', options: { strictPopulate: false } });

@@ -51,7 +51,6 @@ export const uploadFile = createAsyncThunk(
           },
         }
       );
-      window.location.reload();
 
       return response.data;
     } catch (error: any) {
@@ -132,7 +131,6 @@ export const updateFile = createAsyncThunk(
           },
         }
       );
-      window.location.reload();
 
       return response.data;
     } catch (error: any) {

@@ -733,7 +733,7 @@ const CourseList: React.FC = () => {
 
       {/* Enhanced Enrollments Modal */}
       {enrollmentsModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
@@ -865,11 +865,13 @@ const CourseList: React.FC = () => {
                                 <div className="flex items-center gap-3">
                                   <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
                                     <span className="text-white text-sm font-semibold">
-                                      {enroll.userId?.fullName ? enroll.userId.fullName.charAt(0).toUpperCase() : 'U'}
+                                      {(enroll.userId?.fullName || enroll.userId?.name)
+                                        ? (enroll.userId?.fullName || enroll.userId?.name).charAt(0).toUpperCase()
+                                        : 'U'}
                                     </span>
                                   </div>
                                   <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                    {enroll.userId?.fullName || 'Unknown User'}
+                                    {enroll.userId?.fullName || enroll.userId?.name || 'Unknown User'}
                                   </span>
                                 </div>
                               </td>
@@ -936,7 +938,7 @@ const CourseList: React.FC = () => {
           </div>
           {/* Remove Enrollment Confirmation Popup */}
           {confirmRemove && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/30 backdrop-blur-sm">
               <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">
                   Remove Course Access

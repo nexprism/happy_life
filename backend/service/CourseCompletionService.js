@@ -34,20 +34,24 @@ class CourseCompletionService {
 
       if (!course || !course.modules) {
         console.log(`No course or modules found for ${courseId}`);
-        return { isCompleted: true, overallProgress: 100 }; // If no content, consider completed
+        return { isCompleted: false, overallProgress: 0 };
       }
 
       // Count total content by type
-      let totalVideoLessons = 0;
+      let totalLessons = 0;
       let totalQuizzes = 0;
       let totalAssignments = 0;
 
       course.modules.forEach(module => {
         if (module.lessons) {
           module.lessons.forEach(lesson => {
-            if (lesson.type === 'video-lesson') totalVideoLessons++;
-            if (lesson.type === 'quiz') totalQuizzes++;
-            if (lesson.type === 'assignment') totalAssignments++;
+            if (lesson.type === 'quiz') {
+              totalQuizzes++;
+            } else if (lesson.type === 'assignment') {
+              totalAssignments++;
+            } else if (['video-lesson', 'video', 'text', 'external_link'].includes(lesson.type) || lesson.type) {
+              totalLessons++;
+            }
           });
         }
       });
@@ -65,25 +69,21 @@ class CourseCompletionService {
         submittedBy: userId, courseId, is_complete: true, status: 'graded'
       });
 
-      console.log(`Course ${courseId} - Total: ${totalVideoLessons} lessons, ${totalQuizzes} quizzes, ${totalAssignments} assignments`);
+      console.log(`Course ${courseId} - Total: ${totalLessons} lessons, ${totalQuizzes} quizzes, ${totalAssignments} assignments`);
       console.log(`User ${userId} - Completed: ${completedLessons} lessons, ${completedQuizzes} quizzes, ${completedAssignments} assignments`);
 
-      const totalItems = totalVideoLessons + totalQuizzes + totalAssignments;
+      const totalItems = totalLessons + totalQuizzes + totalAssignments;
       const completedItems = completedLessons + completedQuizzes + completedAssignments;
 
-      let overallProgress = 0;
-      if (totalItems > 0) {
-        overallProgress = (completedItems / totalItems) * 100;
-      } else {
-        overallProgress = 100;
+      if (totalItems <= 0) {
+        return { isCompleted: false, overallProgress: 0 };
       }
 
-      // Cap at 100
-      overallProgress = Math.min(overallProgress, 100);
+      let overallProgress = Math.min((completedItems / totalItems) * 100, 100);
       overallProgress = Math.round(overallProgress * 100) / 100; // Round to 2 decimal places
 
       // Check if all are completed
-      const allCompleted = (completedLessons >= totalVideoLessons) &&
+      const allCompleted = (completedLessons >= totalLessons) &&
         (completedQuizzes >= totalQuizzes) &&
         (completedAssignments >= totalAssignments);
 

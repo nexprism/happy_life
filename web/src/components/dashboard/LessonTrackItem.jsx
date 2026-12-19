@@ -26,6 +26,13 @@ const LessonTrackItem = ({ title, progress, isActive, onPlay, unlocked = true, t
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                     </svg>
                 );
+            case 'file':
+                return (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+                        <polyline points="13 2 13 9 20 9" />
+                    </svg>
+                );
             default:
                 return <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>;
         }
@@ -39,6 +46,8 @@ const LessonTrackItem = ({ title, progress, isActive, onPlay, unlocked = true, t
                 return <span className="font-montserrat text-[8px] bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 uppercase tracking-widest font-black">Assignment</span>;
             case 'text':
                 return <span className="font-montserrat text-[8px] bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-2 py-0.5 uppercase tracking-widest font-black">Reading</span>;
+            case 'file':
+                return <span className="font-montserrat text-[8px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 uppercase tracking-widest font-black">File</span>;
             default:
                 return (
                     <>
@@ -54,6 +63,7 @@ const LessonTrackItem = ({ title, progress, isActive, onPlay, unlocked = true, t
             case 'quiz': return 'Take Quiz';
             case 'assignment': return 'Submit';
             case 'text': return 'Read';
+            case 'file': return 'View';
             default: return 'Play';
         }
     };

@@ -26,7 +26,6 @@ export const createTextLesson = createAsyncThunk(
           "Content-Type": "multipart/form-data",
         },
       });
-      window.location.reload();
 
       return response.data;
     } catch (err: any) {
@@ -64,7 +63,6 @@ export const updateTextLesson = createAsyncThunk(
         `/text-lesson/${lessonId}`,
         formData
       );
-      window.location.reload();
 
       return response.data;
     } catch (err: any) {

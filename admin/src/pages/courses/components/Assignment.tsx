@@ -240,6 +240,7 @@ export default function AddAssignmentForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setIsFormSubmitted(true); // Mark that form was actually submitted
 
     const apiFormData = new FormData();
@@ -344,6 +345,7 @@ export default function AddAssignmentForm({
               </div>
               {onClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className="w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition-all duration-200"
                 >

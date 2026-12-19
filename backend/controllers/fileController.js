@@ -119,8 +119,13 @@ export const updateFile = async (req, res) => {
   try {
     //console.log("Updating file with data:", req.body);
     const { id } = req.params;
+    const updateData = { ...req.body };
+    const uploadedFile = req.file || (Array.isArray(req.files) && req.files[0]);
+    if (uploadedFile?.path) {
+      updateData.filePath = uploadedFile.path;
+    }
 
-    const file = await fileService.updateFile(id, req.body);
+    const file = await fileService.updateFile(id, updateData);
     if (!file)
       return res
         .status(404)

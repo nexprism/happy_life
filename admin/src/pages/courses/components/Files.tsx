@@ -657,7 +657,7 @@ export default function FileUploadForm({
 
     try {
       if (isEditMode && actualFileId) {
-        const payload = {
+        const payload: any = {
           fileId: actualFileId,
           language: selectedLanguage,
           fileType: selectedFileType,
@@ -667,7 +667,18 @@ export default function FileUploadForm({
           lessonId,
           courseId,
         };
-        await dispatch(updateFile(payload));
+        if (selectedFiles.length > 0) {
+          payload.file = selectedFiles[0];
+        }
+        const updateResult: any = await dispatch(updateFile(payload));
+        if (updateFile.rejected.match(updateResult)) {
+          throw new Error(updateResult.payload || "Failed to update file");
+        }
+        const updatedData = updateResult.payload?.data || updateResult.payload;
+        if (updatedData) {
+          setCurrentFileData(updatedData);
+        }
+        setSelectedFiles([]);
         
         setHasPerformedUpdate(true);
         
@@ -694,7 +705,11 @@ export default function FileUploadForm({
           };
           return dispatch(uploadFile(payload));
         });
-        await Promise.all(uploadPromises);
+        const uploadResults = await Promise.all(uploadPromises);
+        const firstCreated = uploadResults.find((r: any) => uploadFile.fulfilled.match(r))?.payload;
+        if (firstCreated && onSaveSuccess) {
+          onSaveSuccess(firstCreated);
+        }
         handleClose();
       }
     } catch {
@@ -748,6 +763,7 @@ export default function FileUploadForm({
             </div>
             {onClose && (
               <button
+                type="button"
                 onClick={handleClose}
                 className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition-all"
               >
@@ -789,6 +805,7 @@ export default function FileUploadForm({
             </label>
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setIsLanguageOpen(!isLanguageOpen)}
                 className="w-full px-4 py-3 text-left bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 flex sm:flex-row items-center sm:items-center justify-between gap-4 hover:border-gray-300 transition-all"
               >
@@ -799,6 +816,7 @@ export default function FileUploadForm({
                 <div className="absolute z-10 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-lg max-h-48 overflow-auto">
                   {languages.map((lang) => (
                     <button
+                      type="button"
                       key={lang}
                       onClick={() => {
                         setSelectedLanguage(lang);
@@ -885,6 +903,7 @@ export default function FileUploadForm({
                 <p className="text-sm text-gray-500">
                   Drag and drop files here or{" "}
                   <button
+                    type="button"
                     onClick={() => fileInputRef.current.click()}
                     className="text-blue-600 hover:underline"
                   >
@@ -915,6 +934,7 @@ export default function FileUploadForm({
                       </span>
                     </div>
                     <button
+                      type="button"
                       onClick={() => removeFile(index)}
                       className="text-red-600 hover:text-red-800 transition-colors"
                     >
@@ -940,6 +960,7 @@ export default function FileUploadForm({
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setDownloadable(!downloadable)}
                   disabled={uploading}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
@@ -965,6 +986,7 @@ export default function FileUploadForm({
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActive(!active)}
                   disabled={uploading}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
@@ -1014,6 +1036,7 @@ export default function FileUploadForm({
           </div>
           <div className="flex gap-3">
             <button
+              type="button"
               onClick={handleReset}
               disabled={uploading || uploadProgress.isVisible}
               className="px-6 py-2 rounded-xl font-semibold text-gray-700 border-2 border-gray-300 hover:bg-gray-100 transition-all duration-200"
@@ -1021,6 +1044,7 @@ export default function FileUploadForm({
               Reset
             </button>
             <button
+              type="button"
               onClick={handleUploadOrUpdate}
               disabled={
                 uploading ||

@@ -144,9 +144,30 @@ export const getTextLessonById = async (req, res) => {
 // Update a text lesson
 export const updateTextLesson = async (req, res) => {
   try {
+    const updateData = { ...req.body };
+    const newFiles = req.file
+      ? [req.file]
+      : Array.isArray(req.files) && req.files.length > 0
+      ? req.files
+      : [];
+
+    if (newFiles.length > 0) {
+      const existing = await TextLessonService.getTextLessonById(req.params.id);
+      const existingAttachments = Array.isArray(existing?.attachments)
+        ? existing.attachments
+        : [];
+      updateData.attachments = [
+        ...existingAttachments,
+        ...newFiles.map((file) => ({
+          fileName: file.originalname,
+          uploadedAt: new Date(),
+        })),
+      ];
+    }
+
     const lesson = await TextLessonService.updateTextLesson(
       req.params.id,
-      req.body
+      updateData
     );
     if (!lesson) {
       return res

@@ -369,11 +369,28 @@ const DashboardCoursePlayer = () => {
         return '';
     };
 
-    const videoSrc = getVideoSrc(selectedLesson);
+    const isFileLesson = (lesson) => {
+        if (!lesson) return false;
+        if (lesson.type === 'file') return true;
+        const hasFiles = Array.isArray(lesson.files) && lesson.files.length > 0;
+        const hasVideos = Array.isArray(lesson.videoLessons) && lesson.videoLessons.length > 0;
+        return hasFiles && !hasVideos && !lesson.fileUrl && !lesson.video;
+    };
+
+    const getFileUrl = (filePath) => {
+        if (!filePath || typeof filePath !== 'string') return '';
+        const normalized = filePath.replace(/\\/g, '/');
+        if (normalized.startsWith('http')) return normalized;
+        const rawBase = import.meta.env.VITE_BASE_URL || 'https://happy-life-sx03.onrender.com';
+        const base = rawBase.replace(/\/api(\/v1)?\/?$/, '').replace(/\/$/, '');
+        return `${base}/${normalized.replace(/^\/+/, '')}`;
+    };
+
+    const videoSrc = isFileLesson(selectedLesson) ? '' : getVideoSrc(selectedLesson);
 
     // Automatic video progress sync effect (Handles YouTube, Vimeo, VdoCipher postMessages & active watching ticker)
     useEffect(() => {
-        if (!selectedLesson || !user) return;
+        if (!selectedLesson || !user || isFileLesson(selectedLesson)) return;
         const lid = selectedLesson._id || selectedLesson.id;
         if (!lid) return;
 
@@ -563,7 +580,64 @@ const DashboardCoursePlayer = () => {
                             onContextMenu={(e) => e.preventDefault()}
                         >
                             <div className="w-full h-full bg-black relative flex items-center justify-center overflow-hidden">
-                                {selectedLesson.type === 'video' || (selectedLesson.videoLessons?.length > 0) || selectedLesson.type === 'video-lesson' || selectedLesson.fileUrl ? (
+                                {isFileLesson(selectedLesson) ? (() => {
+                                    const fileItem = selectedLesson.files?.find((f) => f.active !== false) || selectedLesson.files?.[0];
+                                    const fileUrl = getFileUrl(fileItem?.filePath);
+                                    const fileType = (fileItem?.fileType || '').toUpperCase();
+                                    const isPdf = fileType === 'PDF' || fileUrl.toLowerCase().split('?')[0].endsWith('.pdf');
+                                    const isImage = fileType === 'IMAGE' || /\.(png|jpe?g|gif|webp|bmp)$/i.test(fileUrl.split('?')[0]);
+
+                                    if (!fileUrl) {
+                                        return (
+                                            <div className="text-center space-y-4 z-10 relative">
+                                                <p className="font-montserrat text-[10px] text-red-500/80 uppercase tracking-widest">File Not Found</p>
+                                            </div>
+                                        );
+                                    }
+
+                                    return (
+                                        <div className="w-full h-full relative flex flex-col items-center justify-center bg-[#0d0d0d]">
+                                            {isPdf ? (
+                                                <iframe
+                                                    src={fileUrl}
+                                                    title={selectedLesson.title}
+                                                    className="w-full h-full border-0 bg-white"
+                                                />
+                                            ) : isImage ? (
+                                                <img
+                                                    src={fileUrl}
+                                                    alt={selectedLesson.title}
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            ) : (
+                                                <div className="text-center space-y-4 p-8">
+                                                    <p className="font-montserrat text-sm font-bold text-white">{selectedLesson.title}</p>
+                                                    <p className="font-montserrat text-[10px] text-white/60 uppercase tracking-widest">{fileType || 'Document'} File</p>
+                                                    <a
+                                                        href={fileUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        download={fileItem?.downloadable !== false}
+                                                        className="inline-block px-6 py-3 bg-accent text-white font-montserrat text-xs font-bold uppercase tracking-widest rounded-lg hover:brightness-110 transition-all"
+                                                    >
+                                                        Open / Download File
+                                                    </a>
+                                                </div>
+                                            )}
+                                            {(isPdf || isImage) && fileItem?.downloadable !== false && (
+                                                <a
+                                                    href={fileUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    download
+                                                    className="absolute bottom-4 right-4 z-20 px-4 py-2 bg-accent text-white font-montserrat text-[10px] font-bold uppercase tracking-widest rounded-lg shadow-lg hover:brightness-110 transition-all"
+                                                >
+                                                    Download
+                                                </a>
+                                            )}
+                                        </div>
+                                    );
+                                })() : selectedLesson.type === 'video' || (selectedLesson.videoLessons?.length > 0) || selectedLesson.type === 'video-lesson' || selectedLesson.fileUrl ? (
                                     videoSrc ? (
                                         isDirectVideoUrl(videoSrc) ? (
                                             <video 
@@ -728,7 +802,7 @@ const DashboardCoursePlayer = () => {
                                                     <LessonTrackItem 
                                                         key={lesson._id || li}
                                                         title={lesson.title}
-                                                                type={lesson.type}
+                                                        type={isFileLesson(lesson) ? 'file' : lesson.type}
                                                         progress={progress}
                                                         unlocked={unlocked}
                                                         isActive={selectedLesson?._id === lesson._id}

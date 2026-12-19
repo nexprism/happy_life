@@ -111,6 +111,7 @@ const TextLessonEditor = ({
   lessonId,
   textLessonId,
   onClose,
+  onSaveSuccess,
 }) => {
   console.log("TextLessonEditor props:", {
     section,
@@ -272,25 +273,31 @@ const TextLessonEditor = ({
       });
 
       // Dispatch the async thunk
+      let result;
       if (isEditMode) {
-        await dispatch(
+        result = await dispatch(
           updateTextLesson({ lessonId: textLessonId, formData: apiFormData })
         ).unwrap();
       } else {
-        await dispatch(createTextLesson(apiFormData)).unwrap();
+        result = await dispatch(createTextLesson(apiFormData)).unwrap();
+      }
+      if (onSaveSuccess) {
+        onSaveSuccess(result);
       }
       // Show success popup
 
-      onClose();
       setPopup({
         isVisible: true,
-        message: "Text Lesson created successfully!",
+        message: isEditMode
+          ? "Text Lesson updated successfully!"
+          : "Text Lesson created successfully!",
         type: "success",
       });
+      onClose();
     } catch (err) {
       setPopup({
         isVisible: true,
-        message: "Failed to create Text Lesson. Please try again.",
+        message: `Failed to ${isEditMode ? "update" : "create"} Text Lesson. Please try again.`,
         type: "error",
       });
       console.error("Failed to save lesson:", err);
@@ -333,6 +340,7 @@ const TextLessonEditor = ({
               </div>
               {onClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className="w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition-all duration-200"
                 >
@@ -507,6 +515,7 @@ const TextLessonEditor = ({
                             </span>
                           </div>
                           <button
+                            type="button"
                             onClick={() => removeAttachment(index)}
                             disabled={loading}
                             className="text-red-500 hover:text-red-700 disabled:opacity-50 p-1 rounded flex-shrink-0"
@@ -566,6 +575,7 @@ const TextLessonEditor = ({
               </div>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 order-1 sm:order-2">
                 <button
+                  type="button"
                   onClick={handleCancel}
                   disabled={loading}
                   className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg sm:rounded-xl hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
@@ -573,6 +583,7 @@ const TextLessonEditor = ({
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleSave}
                   disabled={loading}
                   className="w-full sm:w-auto px-6 sm:px-8 py-2 sm:py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 border border-transparent rounded-lg sm:rounded-xl hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-200"

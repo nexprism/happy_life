@@ -1304,9 +1304,9 @@ export const getMyEnrollments = async (req, res) => {
     // the batched counts. (The persisted enrollment.progressPercentage is NOT
     // used here because no cron keeps it fresh.)
     const overallProgressFor = (courseIdStr) => {
-      if (!totalsMap.has(courseIdStr)) return 100; // course/modules missing
+      if (!totalsMap.has(courseIdStr)) return 0; // course/modules missing
       const totalItems = totalsMap.get(courseIdStr);
-      if (totalItems <= 0) return 100;
+      if (totalItems <= 0) return 0;
       const completedItems =
         (lessonCountMap.get(courseIdStr) || 0) +
         (quizCountMap.get(courseIdStr) || 0) +
@@ -1349,7 +1349,7 @@ export const getMyEnrollments = async (req, res) => {
           const progress = overallProgressFor(courseIdStr);
           
           let certificate = certificateMap.get(courseIdStr) || null;
-          let iscompleted = enrollment.iscompleted;
+          let iscompleted = progress >= 100;
 
           // If the course is completed on-the-fly, but not in DB or no certificate is generated
           if (progress === 100 && (!iscompleted || !certificate)) {
@@ -1416,10 +1416,11 @@ export const getMyEnrollments = async (req, res) => {
           const courseDoc = courseMap.get(plan.courseId.toString());
           let course = null;
           let certificate = null;
-          let iscompleted = enrollment.iscompleted;
+          let iscompleted = false;
           if (courseDoc && courseDoc._id) {
             const courseIdStr = courseDoc._id.toString();
             const progress = overallProgressFor(courseIdStr);
+            iscompleted = progress >= 100;
             certificate = certificateMap.get(courseIdStr) || null;
 
             // If the course plan is completed on-the-fly, but not in DB or no certificate is generated

@@ -100,6 +100,7 @@ const Modal = ({
 
       {/* Modal Container */}
       <div
+        onSubmit={(e) => e.stopPropagation()}
         className={`relative w-full max-h-[90vh] flex flex-col rounded-2xl shadow-2xl transform transition-all duration-200 ${
           maxWidthClasses[maxWidth] || "max-w-4xl"
         }`}
@@ -756,6 +757,16 @@ const LessonEditor = ({
             assignmentId={assignmentId}
             fileId={lesson.fileId}
             assignmentData={assignmentData}
+            onSaveSuccess={(res: any) => {
+              const saved = res?.data || res;
+              if (saved?._id) {
+                onChange({
+                  ...lesson,
+                  assignment: saved,
+                  assignmentId: saved._id,
+                });
+              }
+            }}
             onClose={() => {
               setShowContentModal(false);
               setOpenLessonData(null);
@@ -796,6 +807,16 @@ const LessonEditor = ({
             courseId={courseId || section}
             lessonId={savedLessonId}
             textLessonId={textLessonId}
+            onSaveSuccess={(res: any) => {
+              const saved = res?.data || res;
+              if (saved?._id) {
+                onChange({
+                  ...lesson,
+                  textLessons: [saved],
+                  textLessonId: saved._id,
+                });
+              }
+            }}
             onClose={() => {
               setShowContentModal(false);
               setOpenLessonData(null);
@@ -861,6 +882,16 @@ const LessonEditor = ({
             {...commonProps}
             fileId={contentId || fileId}
             videoData={videoData}
+            onSaveSuccess={(res: any) => {
+              const saved = res?.data || res;
+              if (saved?._id) {
+                onChange({
+                  ...lesson,
+                  files: [saved],
+                  fileId: saved._id,
+                });
+              }
+            }}
             onClose={() => {
               setShowContentModal(false);
               setOpenLessonData(null);
