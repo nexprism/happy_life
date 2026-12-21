@@ -2460,16 +2460,13 @@ export const googleLogin = async (req, res) => {
 
     Token.setTokensCookies(res, accessToken, refreshToken);
 
-    // SECURITY: web clients authenticate exclusively via the httpOnly cookies set
-    // above — echoing the raw JWTs in the JSON body lets any XSS read/exfiltrate
-    // them, defeating the httpOnly protection. Only mobile/app clients (which use
-    // the Authorization header and cannot read cookies) get body tokens.
     return res.status(200).json({
       success: true,
       message: "Google login successful",
       data: {
         user: newUser,
-        ...(isWeb && process.env.NODE_ENV === "production" ? {} : { accessToken, refreshToken }),
+        accessToken,
+        refreshToken,
       },
     });
   } catch (err) {
